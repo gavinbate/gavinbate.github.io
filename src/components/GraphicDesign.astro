@@ -1,10 +1,8 @@
 ---
-import { graphics } from '../data/site';
+import { graphicsCount } from '../data/site';
 ---
-<section class="sec dark band" id="graphic-design">
- <div class="wrap">
-  <div class="head"><span class="no">E</span><h2>graphic design</h2><span class="mono">VIDEO ×1<br>IMAGES ×15</span></div>
-  <div class="gd">{graphics.map((g) => <div>{g}</div>)}</div>
-  <p class="note">Coloured tiles stand in for Gavin's 15 images and the Dragon Lady info video.</p>
- </div>
+<section id="graphic-design">
+ <h2 class="px grey">graphic<br>design</h2>
+ <div class="gd">{Array.from({ length: graphicsCount }, (_, i) => <div class:list={[i % 3 === 0 ? 'pink' : 'grey']}></div>)}</div>
+ <p class="note">Grey and pink squares hold the place of the images and video from the current site.</p>
 </section>

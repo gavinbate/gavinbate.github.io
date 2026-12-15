@@ -1,20 +1,15 @@
 ---
-import Bar from './Bar.astro';
 import { rockets } from '../data/site';
 ---
-<section class="sec dark band" id="rocketry">
- <div class="wrap">
-  <div class="head"><span class="no">B</span><h2>rocketry</h2><span class="bar" aria-hidden="true"></span></div>
-  <div class="grid">
-   {rockets.map((p) => (
-    <article class:list={['card', { hot: 'hot' in p && p.hot }]}>
-     <div class="top"><span class="mono">{p.code}</span><span class="mono">ROCKETRY</span></div>
-     <h3>{p.name}</h3>
-     <div class="stat">{p.stats.map(([v, l]) => <div><b>{v}</b><span class="mono">{l}</span></div>)}</div>
-     <p>{p.text}</p>
-     <div class="rows">{p.rows.map(([l, n, v]) => <Bar label={l} pct={Number(n)} value={v} />)}</div>
-    </article>
-   ))}
-  </div>
- </div>
+<section id="rocketry">
+ <h2 class="px pink">rocketry</h2>
+ {rockets.map((r, i) => (
+  <article class:list={['proj', { flip: i % 2 }]}>
+   <div class:list={['fig', i === 0 ? 'pink' : 'grey']}><span class="px">{r.figure}</span></div>
+   <div class="copy">
+    <h3>{r.name}</h3>
+    {r.text.map((t) => <p>{t}</p>)}
+   </div>
+  </article>
+ ))}
 </section>

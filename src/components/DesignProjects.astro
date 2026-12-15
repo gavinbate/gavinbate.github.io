@@ -1,20 +1,12 @@
 ---
-import Bar from './Bar.astro';
-import { designSteps, finalists } from '../data/site';
+import { design } from '../data/site';
 ---
-<section class="sec acid band" id="design-projects">
- <div class="wrap">
-  <div class="head"><span class="no" style="color:var(--ink)">D</span><h2>design projects</h2><span class="mono">UBC / FUNDAMENTALS OF<br>SUSTAINABLE DESIGN</span></div>
-  <p class="lead">Problem: mining-related water contamination in British Columbia. Three people did a five-person project in three months.</p>
-  <div class="steps">{designSteps.map(([h, t]) => <div><h3>{h}</h3><p>{t}</p></div>)}</div>
-  <div class="vs">
-   {finalists.map((v) => (
-    <div class:list={{ pick: v.pick }}>
-     <span class="mono">{v.pick ? 'PROTOTYPED' : 'FINALIST'}</span>
-     <h3>{v.name}</h3>
-     <div class="rows">{v.rows.map(([l, n, x]) => <Bar label={l} pct={n} value={x} track={false} />)}</div>
-    </div>
-   ))}
+<section id="design-projects">
+ <h2 class="px pink">design<br>projects</h2>
+ <div class="two">
+  <h3>Fundamentals of Sustainable Design, UBC</h3>
+  <div class="copy">
+   {design.map(([h, t]) => <p><b>{h}.</b> {t}</p>)}
   </div>
  </div>
 </section>

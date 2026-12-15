@@ -1,5 +1,0 @@
----
-interface Props { label: string; pct: number; value: string; track?: boolean }
-const { label, pct, value, track = true } = Astro.props;
----
-<div class="row"><span>{label}</span><span class={track ? 't' : ''}><i style={`width:${pct}%`}></i></span><span>{value}</span></div>
