@@ -3,11 +3,11 @@ import { graphics } from '../data/site';
 ---
 <section class="gdmap" data-at="graphic-design" data-center>
  <div class="gd-tiles">
-  {graphics.map((id, i) => <div class:list={['tile', i % 3 === 0 ? 'pink' : 'grey']} data-at={id} data-center></div>)}
+  {graphics.map((id, i) => <div class:list={['tile', 'slab', i % 3 === 0 ? 'pink' : 'grey']} data-at={id} data-center></div>)}
  </div>
  <div class="gd-node">
   <h2 class="disp grey">graphic<br>design</h2>
   <p class="note">The squares hold the place of the images and video from the current site.</p>
-  <div class="node-sq" id="gd-node"></div>
+  <div class="node-sq slab pink" id="gd-node"></div>
  </div>
 </section>

@@ -63,7 +63,7 @@ section{padding:clamp(24px,5vw,72px) var(--pad);max-width:1300px;margin:0 auto}
 .gd-tiles{display:grid;gap:16px;flex:none;width:min(220px,26vw)}
 .tile{aspect-ratio:4/3;width:100%}
 .gd-node{flex:1}
-.gd-node h2.disp{margin-bottom:12px}.gd-node .note{margin:0 0 20px}
+.gd-node h2.disp{margin-bottom:32px}.gd-node .note{margin:0 0 20px}
 .node-sq{width:56px;height:56px;background:var(--pink)}
 @media(max-width:700px){.gdmap{flex-direction:column-reverse;align-items:stretch}}
 .js .gdmap{flex-direction:row;align-items:center}
@@ -75,3 +75,15 @@ section{padding:clamp(24px,5vw,72px) var(--pad);max-width:1300px;margin:0 auto}
 .corner svg{display:block;width:100%;height:auto}
 .tl{top:12px;left:12px}.tr{top:12px;right:12px;transform:scaleX(-1)}.bl{bottom:12px;left:12px;transform:scaleY(-1)}.br{bottom:12px;right:12px;transform:scale(-1)}
 @media(max-width:700px){.js .cell section{padding-left:48px;padding-right:20px}.gd-node h2.disp{font-size:40px}}
+
+/* raised blocks: the face is the top; a pink or grey side runs right, a dark grey side runs down, both at 30 degrees */
+.slab{position:relative;--d:20px;margin-right:calc(var(--d) * .866);margin-bottom:calc(var(--d) * .5)}
+.slab::after,.slab::before{content:"";position:absolute;pointer-events:none}
+.slab::after{top:0;left:100%;width:calc(var(--d) * .866);height:100%;background:var(--pink);transform-origin:left top;transform:skewY(30deg)}
+.slab::before{top:100%;left:0;width:100%;height:calc(var(--d) * .5);background:var(--deep);transform-origin:left top;transform:skewX(60deg)}
+.slab.pink::after{background:var(--grey)}
+.tile.slab{--d:14px}.node-sq.slab{--d:12px}
+:root{--deep:#6e6e6e}
+
+/* lines with depth: a dark rail under each line */
+.traces .side{stroke:var(--deep);stroke-width:3;fill:none}
