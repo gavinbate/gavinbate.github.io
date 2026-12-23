@@ -30,6 +30,7 @@ const svg = document.getElementById('traces') as unknown as SVGSVGElement;
 const back = document.getElementById('back')!;
 const core = document.getElementById('core')!;
 const node = document.getElementById('gd-node')!;
+const feature = document.getElementById('feature')!;
 const $ = (k: string) => document.querySelector<HTMLElement>(`[data-at="${k}"]`)!;
 const head = (k: string) => $(k).querySelector<HTMLElement>('h2')!;
 
@@ -45,57 +46,83 @@ function box(el: Element): Box {
   return { l, t, r: l + e.width, b: t + e.height, cx: l + e.width / 2, cy: t + e.height / 2 };
 }
 
-// Lines run on isometric axes only: upright, or 30 degrees either way. Bends are sharp.
-const T30 = Math.tan(Math.PI / 6);
-const poly = (pts: Pt[]) => 'M' + pts.map((p) => `${p[0]},${p[1]}`).join('L');
-// Regions that one straight 30 degree line reaches. draw() shifts them up or down onto that line.
-const shifted = ['about', 'robotics', 'graphic-design'].map((k) => $(k).closest<HTMLElement>('.cell')!);
+// Line style. ISO = true: each flat run tilts to 30 degrees, as on an isometric grid.
+// Set ISO = false to go back to flat and upright runs.
+const ISO = true;
+const TAN30 = Math.tan(Math.PI / 6);
+// Join P to R with 30 degree runs and upright runs only.
+function isoLeg(P: Pt, R: Pt): Pt[] {
+  const dx = R[0] - P[0], dy = R[1] - P[1], rise = Math.abs(dx) * TAN30;
+  if (Math.abs(dx) < 0.5) return [R];
+  if (Math.abs(dy) >= rise) return [[R[0], P[1] + Math.sign(dy) * rise], R]; // slant, then upright
+  // Too flat for one slant: a V of two slants. With no height change it dips below.
+  const sgn = dy > 0.5 ? 1 : dy < -0.5 ? -1 : 1;
+  const a = (Math.abs(dx) + Math.abs(dy) / TAN30) / 2;
+  return [[P[0] + Math.sign(dx) * a, P[1] + sgn * a * TAN30], R];
+}
+function iso(src: Pt[]): Pt[] {
+  if (!ISO) return src;
+  const out: Pt[] = [src[0]], flat = (i: number) => Math.abs(src[i][1] - src[i + 1][1]) < 0.5;
+  for (let i = 0; i < src.length - 1; ) {
+    if (!flat(i)) { out.push(src[i + 1]); i++; continue; }
+    // A flat run and the upright run after it become one leg.
+    const j = i + 2 < src.length && !flat(i + 1) ? i + 2 : i + 1;
+    out.push(...isoLeg(src[i], src[j]));
+    i = j;
+  }
+  return out;
+}
+
+// Route with wide round bends.
+function curve(pts: Pt[], r = 90): string {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i - 1], [px, py] = pts[i], [bx, by] = pts[i + 1];
+    const la = Math.hypot(px - ax, py - ay), lb = Math.hypot(bx - px, by - py);
+    const k = Math.min(r, la / 2, lb / 2);
+    d += `L${px - ((px - ax) / la) * k},${py - ((py - ay) / la) * k}Q${px},${py} ${px + ((bx - px) / lb) * k},${py + ((by - py) / lb) * k}`;
+  }
+  const e = pts[pts.length - 1];
+  return d + `L${e[0]},${e[1]}`;
+}
 
 function draw() {
-  shifted.forEach((el) => (el.style.top = '0px'));
-  const c = box(core), g = 12, T: Trace[] = [];
-  const ty = c.t + 24, my = c.cy + 40;
-
-  // Put each shifted region where a straight 30 degree line from the centre meets it.
-  const fit = (el: HTMLElement, cell: HTMLElement, sx: number, sy: number, ex: number, dir: number) => {
-    const b = box(el), want = sy + dir * Math.abs(ex - sx) * T30;
-    cell.style.top = `${want - b.cy}px`;
-  };
-  let ab = box(head('about')); fit(head('about'), shifted[0], c.r, ty, ab.l - 10, -1);
-  let rb = box(head('robotics')); fit(head('robotics'), shifted[1], c.r, my, rb.l - 10, 1);
-  let nd = box(node); fit(node, shifted[2], c.l, my, nd.r, -1);
-  ab = box(head('about')); rb = box(head('robotics')); nd = box(node);
   svg.setAttribute('width', String(world.scrollWidth));
   svg.setAttribute('height', String(world.scrollHeight));
+  const c = box(core), f = box(feature), g = 12, T: Trace[] = [];
 
-  // Rocketry: one line per project. Up, slant left to a gutter, up the gutter, slant into the project.
+  // Rocketry: one line per project, up a gutter, then into each project.
   const n = box($('rocketry'));
   ['hydra', 'hells-kitchen', 'heartbreak'].forEach((id, i) => {
     const a = box($(id)), sx = c.cx + (i - 1) * g, gx = n.l + 28 + i * g;
-    const y1 = (c.t + n.b) / 2 + (2 - i) * g * 1.6, y2 = y1 - (sx - gx) * T30;
-    const ex = a.l - 10, ey = a.t + 20, y3 = ey + (ex - gx) * T30;
-    T.push({ a: '', b: id, name: id.replace(/-/g, ' '), pts: [[sx, c.t], [sx, y1], [gx, y2], [gx, y3], [ex, ey]] });
+    const ty = (c.t + n.b) / 2 + (2 - i) * g;
+    T.push({ a: '', b: id, name: id.replace(/-/g, ' '), pts: [[sx, c.t], [sx, ty], [gx, ty], [gx, a.t + 20], [a.l - 10, a.t + 20]] });
   });
-  T[2].label = 'rocketry'; T[2].at = [c.cx + 2 * g, c.t - 16];
+  T[2].label = 'rocketry'; T[2].at = [c.cx + 2 * g + 6, c.t - 20];
 
-  T.push({ a: '', b: 'about', name: 'about', label: 'about', at: [c.r + 14, ty - 10], pts: [[c.r, ty], [ab.l - 10, ab.cy]] });
-  T.push({ a: '', b: 'robotics', name: 'robotics', label: 'robotics', at: [c.r + 14, my - 10], pts: [[c.r, my], [rb.l - 10, rb.cy]] });
+  // Side lines start at the picture, clear of the name. Labels sit on the side of each line away from its slant.
+  // The about line starts low enough that its slant clears the name.
+  const nm = box(core.querySelector('h1')!), T30 = Math.tan(Math.PI / 6);
+  const ab = box(head('about')), ay = Math.min(f.cy - 10, Math.max(f.t + 16, nm.b + 14 + Math.max(0, nm.r - f.r) * T30));
+  T.push({ a: '', b: 'about', name: 'about', label: 'about', at: [f.r + 16, ay + 24], pts: [[f.r, ay], [ab.l - 48, ay], [ab.l - 48, ab.cy], [ab.l - 10, ab.cy]] });
+
+  const rb = box(head('robotics')), my = Math.max(ay + 50, f.cy + 30);
+  T.push({ a: '', b: 'robotics', name: 'robotics', label: 'robotics', at: [f.r + 16, my + 24], pts: [[f.r, my], [(f.r + rb.l) / 2, my], [(f.r + rb.l) / 2, rb.cy], [rb.l - 10, rb.cy]] });
 
   // Graphic design: its own node, with a fan of lines to each work.
-  T.push({ a: '', b: 'graphic-design', name: 'graphic design', label: 'graphic design', end: true, at: [c.l - 14, my - 10], pts: [[c.l, my], [nd.r, nd.cy]] });
+  const nd = box(node), wy = f.cy + 30, wx = (f.l + nd.r) / 2;
+  T.push({ a: '', b: 'graphic-design', name: 'graphic design', label: 'graphic design', end: true, at: [f.l - 16, wy - 14], pts: ISO ? [[f.l, wy], [nd.r, wy], [nd.r, nd.cy]] : [[f.l, wy], [wx, wy], [wx, nd.cy], [nd.r, nd.cy]] });
   const tiles = [...document.querySelectorAll<HTMLElement>('.tile')];
   tiles.forEach((el, i) => {
-    // Slant out, run upright, slant in. Outer lines turn nearer the node, so no line crosses another.
+    // Upper lines turn nearer the node as they rise, lower ones as they fall, so no line crosses another.
     const t = box(el), mid = (tiles.length - 1) / 2, sy = nd.cy + (i - mid) * 10;
-    const mx = (t.r + nd.l) / 2 - 20 + Math.abs(i - mid) * 16, ex = t.r + 10, dir = t.cy >= sy ? 1 : -1;
-    let y1 = sy + dir * (nd.l - mx) * T30, y2 = t.cy - dir * (mx - ex) * T30;
-    if ((y2 - y1) * dir < 0) y1 = y2 = (y1 + y2) / 2;
-    T.push({ a: 'graphic-design', b: el.dataset.at!, name: `graphic design work ${i + 1}`, pts: [[nd.l, sy], [mx, y1], [mx, y2], [ex, t.cy]] });
+    const mx = (t.r + nd.l) / 2 - 20 + Math.abs(i - mid) * 16;
+    T.push({ a: 'graphic-design', b: el.dataset.at!, name: `graphic design work ${i + 1}`, pts: [[nd.l, sy], [mx, sy], [mx, t.cy], [t.r + 10, t.cy]] });
   });
 
   traces = T;
   svg.innerHTML = T.map((t, i) => {
-    const p = t.pts, d = poly(p), a = p[0], e = p[p.length - 1];
+    const p = iso(t.pts), d = curve(p), a = p[0], e = p[p.length - 1];
     const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}>${t.label}</text>` : '';
     return `<a href="#${t.b}" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${d}"/><path class="line" d="${d}"/><circle class="via" cx="${a[0]}" cy="${a[1]}" r="4"/><circle class="pad" cx="${e[0]}" cy="${e[1]}" r="6"/>${lab}</a>`;
   }).join('');
