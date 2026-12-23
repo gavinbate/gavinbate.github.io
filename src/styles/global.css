@@ -46,7 +46,7 @@ section{padding:clamp(24px,5vw,72px) var(--pad);max-width:1300px;margin:0 auto}
 .js .vp::-webkit-scrollbar{display:none}
 .js .world{position:relative;display:grid;grid-template-columns:repeat(3,100vw);grid-template-rows:auto minmax(100vh,auto);padding:40vh 0}
 .js .traces{display:block;position:absolute;left:0;top:0;z-index:1;pointer-events:none;overflow:visible}
-.js .cell{grid-column:var(--c);grid-row:var(--r)}
+.js .cell{grid-column:var(--c);grid-row:var(--r);position:relative}
 .js .in-n,.js .in-ne{align-self:end}
 .js .in-e,.js .in-w{align-self:center}
 .js .cell section{padding-left:max(var(--pad),88px);padding-right:max(var(--pad),56px)}
@@ -63,7 +63,7 @@ section{padding:clamp(24px,5vw,72px) var(--pad);max-width:1300px;margin:0 auto}
 .gd-tiles{display:grid;gap:16px;flex:none;width:min(220px,32vw)}
 .tile{aspect-ratio:4/3;width:100%}
 .gd-node{flex:1}
-.gd-node h2.disp{margin-bottom:20px}
+.gd-node h2.disp{margin-bottom:12px}.gd-node .note{margin:0 0 20px}
 .node-sq{width:56px;height:56px;background:var(--pink)}
 @media(max-width:700px){.gdmap{flex-direction:column-reverse;align-items:stretch}}
 .js .gdmap{flex-direction:row;align-items:center}
@@ -73,4 +73,4 @@ section{padding:clamp(24px,5vw,72px) var(--pad);max-width:1300px;margin:0 auto}
 .js .corners{display:block;position:fixed;inset:0;z-index:2;pointer-events:none}
 .corner{position:absolute;width:clamp(56px,9vw,120px)}
 .corner svg{display:block;width:100%;height:auto}
-.tl{top:12px;left:12px}.tr{top:12px;right:12px}.bl{bottom:12px;left:12px}.br{bottom:12px;right:12px}
+.tl{top:12px;left:12px}.tr{top:12px;right:12px;transform:scaleX(-1)}.bl{bottom:12px;left:12px;transform:scaleY(-1)}.br{bottom:12px;right:12px;transform:scale(-1)}

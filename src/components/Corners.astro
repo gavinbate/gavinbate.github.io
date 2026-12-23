@@ -1,14 +1,12 @@
 ---
 // Frame corners that stay fixed to the screen while the map moves.
-// To swap one: replace its file in src/assets/corners/ with an SVG exported from Illustrator.
-import tl from '../assets/corners/top-left.svg?raw';
-import tr from '../assets/corners/top-right.svg?raw';
-import bl from '../assets/corners/bottom-left.svg?raw';
-import br from '../assets/corners/bottom-right.svg?raw';
+// One design, drawn as the top-left corner and mirrored for the others.
+// To swap it: replace src/assets/corners/corner.svg with an SVG exported from Illustrator.
+import corner from '../assets/corners/corner.svg?raw';
 ---
 <div class="corners" aria-hidden="true">
- <div class="corner tl" set:html={tl} />
- <div class="corner tr" set:html={tr} />
- <div class="corner bl" set:html={bl} />
- <div class="corner br" set:html={br} />
+ <div class="corner tl" set:html={corner} />
+ <div class="corner tr" set:html={corner} />
+ <div class="corner bl" set:html={corner} />
+ <div class="corner br" set:html={corner} />
 </div>
