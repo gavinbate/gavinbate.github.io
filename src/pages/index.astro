@@ -45,7 +45,34 @@ function box(el: Element): Box {
   return { l, t, r: l + e.width, b: t + e.height, cx: l + e.width / 2, cy: t + e.height / 2 };
 }
 
-// Orthogonal route with wide round bends.
+// Line style. ISO = true: each flat run tilts to 30 degrees, as on an isometric grid.
+// Set ISO = false to go back to flat and upright runs.
+const ISO = true;
+const TAN30 = Math.tan(Math.PI / 6);
+// Join P to R with 30 degree runs and upright runs only.
+function isoLeg(P: Pt, R: Pt): Pt[] {
+  const dx = R[0] - P[0], dy = R[1] - P[1], rise = Math.abs(dx) * TAN30;
+  if (Math.abs(dx) < 0.5) return [R];
+  if (Math.abs(dy) >= rise) return [[R[0], P[1] + Math.sign(dy) * rise], R]; // slant, then upright
+  // Too flat for one slant: a V of two slants. With no height change it dips below.
+  const sgn = dy > 0.5 ? 1 : dy < -0.5 ? -1 : 1;
+  const a = (Math.abs(dx) + Math.abs(dy) / TAN30) / 2;
+  return [[P[0] + Math.sign(dx) * a, P[1] + sgn * a * TAN30], R];
+}
+function iso(src: Pt[]): Pt[] {
+  if (!ISO) return src;
+  const out: Pt[] = [src[0]], flat = (i: number) => Math.abs(src[i][1] - src[i + 1][1]) < 0.5;
+  for (let i = 0; i < src.length - 1; ) {
+    if (!flat(i)) { out.push(src[i + 1]); i++; continue; }
+    // A flat run and the upright run after it become one leg.
+    const j = i + 2 < src.length && !flat(i + 1) ? i + 2 : i + 1;
+    out.push(...isoLeg(src[i], src[j]));
+    i = j;
+  }
+  return out;
+}
+
+// Route with wide round bends.
 function curve(pts: Pt[], r = 90): string {
   let d = `M${pts[0][0]},${pts[0][1]}`;
   for (let i = 1; i < pts.length - 1; i++) {
@@ -80,7 +107,7 @@ function draw() {
 
   // Graphic design: its own node, with a fan of lines to each work.
   const nd = box(node), wy = c.cy + 40, wx = (c.l + nd.r) / 2;
-  T.push({ a: '', b: 'graphic-design', name: 'graphic design', label: 'graphic design', end: true, at: [c.l - 14, wy - 10], pts: [[c.l, wy], [wx, wy], [wx, nd.cy], [nd.r, nd.cy]] });
+  T.push({ a: '', b: 'graphic-design', name: 'graphic design', label: 'graphic design', end: true, at: [c.l - 14, wy - 10], pts: ISO ? [[c.l, wy], [nd.r, wy], [nd.r, nd.cy]] : [[c.l, wy], [wx, wy], [wx, nd.cy], [nd.r, nd.cy]] });
   const tiles = [...document.querySelectorAll<HTMLElement>('.tile')];
   tiles.forEach((el, i) => {
     // Upper lines turn nearer the node as they rise, lower ones as they fall, so no line crosses another.
@@ -91,7 +118,7 @@ function draw() {
 
   traces = T;
   svg.innerHTML = T.map((t, i) => {
-    const d = curve(t.pts), a = t.pts[0], e = t.pts[t.pts.length - 1];
+    const p = iso(t.pts), d = curve(p), a = p[0], e = p[p.length - 1];
     const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}>${t.label}</text>` : '';
     return `<a href="#${t.b}" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${d}"/><path class="line" d="${d}"/><circle class="via" cx="${a[0]}" cy="${a[1]}" r="4"/><circle class="pad" cx="${e[0]}" cy="${e[1]}" r="6"/>${lab}</a>`;
   }).join('');
