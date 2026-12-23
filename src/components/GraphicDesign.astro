@@ -3,13 +3,13 @@ import { graphics } from '../data/site';
 ---
 <section class="gdmap" data-at="graphic-design" data-center>
  <div class="gd-tiles">
-  {graphics.map((id, i) => <div class:list={['tile', i % 2 === 0 ? 'pink' : 'black']} data-at={id} data-center></div>)}
+  {graphics.map((id, i) => <div class:list={['tile', 'pink']} data-at={id} data-center></div>)}
  </div>
  <div class="gd-node">
   <div class="node-sq" id="gd-node"></div>
   <div class="gd-text">
    <h2 class="disp pink">graphic<br>design</h2>
-   <p class="note">The pink and black squares hold the place of the images and video from the current site.</p>
+   <p class="note">The pale squares hold the place of the images and video from the current site.</p>
   </div>
  </div>
 </section>
