@@ -37,7 +37,7 @@ const head = (k: string) => $(k).querySelector<HTMLElement>('h2')!;
 type Pt = [number, number];
 type Box = { l: number; t: number; r: number; b: number; cx: number; cy: number };
 // a and b: the hash keys at each end ('' is the centre).
-type Trace = { a: string; b: string; name: string; label?: string; at?: Pt; end?: boolean; pts: Pt[] };
+type Trace = { a: string; b: string; c: 'r' | 'b' | 'p' | 'y'; name: string; label?: string; at?: Pt; end?: boolean; pts: Pt[] };
 let traces: Trace[] = [];
 
 function box(el: Element): Box {
@@ -86,7 +86,7 @@ function draw() {
   ['hydra', 'hells-kitchen', 'heartbreak'].forEach((id, i) => {
     const a = box($(id)), sx = c.cx + (i - 1) * g, gx = n.l + 18 + i * g;
     const ex = a.l - 14, ey = a.t + 24, y2 = y1 - Math.abs(sx - gx) * T30;
-    T.push({ a: '', b: id, name: id.replace(/-/g, ' '), pts: [[sx, c.t], [sx, y1], [gx, y2], [gx, ey + (ex - gx) * T30], [ex, ey]] });
+    T.push({ a: '', b: id, c: 'r', name: id.replace(/-/g, ' '), pts: [[sx, c.t], [sx, y1], [gx, y2], [gx, ey + (ex - gx) * T30], [ex, ey]] });
   });
   T[2].label = 'rocketry'; T[2].at = [c.cx + 2 * g + 6, c.t - 20];
 
@@ -96,12 +96,12 @@ function draw() {
   // Each label sits on the side its line leaves from: below a line that rises, above one that falls.
   const side = (pts: Pt[]): Pt => [pts[0][0] + 14, pts[0][1] + (pts[1][1] < pts[0][1] ? 24 : -12)];
   const pa = leg([f.r, ay], [ab.l - 14, ab.cy], -1), pr = leg([f.r, my], [rb.l - 14, rb.cy], 1);
-  T.push({ a: '', b: 'about', name: 'about', label: 'about', at: side(pa), pts: pa });
-  T.push({ a: '', b: 'robotics', name: 'robotics', label: 'robotics', at: side(pr), pts: pr });
+  T.push({ a: '', b: 'about', c: 'y', name: 'about', label: 'about', at: side(pa), pts: pa });
+  T.push({ a: '', b: 'robotics', c: 'b', name: 'robotics', label: 'robotics', at: side(pr), pts: pr });
 
   // Graphic design: one line from the picture's left side to the node, dipping below its heading.
   const nd = box(node), wy = f.cy + 30;
-  T.push({ a: '', b: 'graphic-design', name: 'graphic design', label: 'graphic design', end: true, at: [f.l - 16, wy - 14], pts: leg([f.l, wy], [nd.r + 14, nd.cy], 1) });
+  T.push({ a: '', b: 'graphic-design', c: 'p', name: 'graphic design', label: 'graphic design', end: true, at: [f.l - 16, wy - 14], pts: leg([f.l, wy], [nd.r + 14, nd.cy], 1) });
 
   // Fan to the works: upper works leave the node's top edge, lower works its bottom edge.
   // In each half the nearest work takes the leftmost start, so no line crosses another.
@@ -113,14 +113,14 @@ function draw() {
     const lim = sy + v * (18 + X * T30);
     const ey = v < 0 ? Math.max(t.b.t + 16, Math.min(t.b.cy, lim)) : Math.min(t.b.b - 16, Math.max(t.b.cy, lim));
     const i = tiles.indexOf(t);
-    T.push({ a: 'graphic-design', b: t.el.dataset.at!, name: `graphic design work ${i + 1}`, pts: [[sx, sy], [sx, ey - v * X * T30], [ex, ey]] });
+    T.push({ a: 'graphic-design', b: t.el.dataset.at!, c: 'p', name: `graphic design work ${i + 1}`, pts: [[sx, sy], [sx, ey - v * X * T30], [ex, ey]] });
   }));
 
   traces = T;
   svg.innerHTML = T.map((t, i) => {
     const p = t.pts, d = curve(p), a = p[0], e = p[p.length - 1];
     const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}>${t.label}</text>` : '';
-    return `<a href="#${t.b}" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${d}"/><path class="side" d="${d}" transform="translate(0 3)"/><path class="line" d="${d}"/><circle class="via" cx="${a[0]}" cy="${a[1]}" r="4"/><circle class="pad" cx="${e[0]}" cy="${e[1]}" r="6"/>${lab}</a>`;
+    return `<a href="#${t.b}" class="${t.c}" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${d}"/><path class="side" d="${d}" transform="translate(0 3)"/><path class="line" d="${d}"/><circle class="via" cx="${a[0]}" cy="${a[1]}" r="4"/><circle class="pad" cx="${e[0]}" cy="${e[1]}" r="6"/>${lab}</a>`;
   }).join('');
 }
 
