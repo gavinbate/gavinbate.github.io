@@ -46,39 +46,28 @@ function box(el: Element): Box {
   return { l, t, r: l + e.width, b: t + e.height, cx: l + e.width / 2, cy: t + e.height / 2 };
 }
 
-// Line style. ISO = true: each flat run tilts to 30 degrees, as on an isometric grid.
-// Set ISO = false to go back to flat and upright runs.
-const ISO = true;
-const TAN30 = Math.tan(Math.PI / 6);
-// Join P to R with 30 degree runs and upright runs only.
-function isoLeg(P: Pt, R: Pt): Pt[] {
-  const dx = R[0] - P[0], dy = R[1] - P[1], rise = Math.abs(dx) * TAN30;
-  if (Math.abs(dx) < 0.5) return [R];
-  if (Math.abs(dy) >= rise) return [[R[0], P[1] + Math.sign(dy) * rise], R]; // slant, then upright
-  // Too flat for one slant: a V of two slants. With no height change it dips below.
-  const sgn = dy > 0.5 ? 1 : dy < -0.5 ? -1 : 1;
-  const a = (Math.abs(dx) + Math.abs(dy) / TAN30) / 2;
-  return [[P[0] + Math.sign(dx) * a, P[1] + sgn * a * TAN30], R];
-}
-function iso(src: Pt[]): Pt[] {
-  if (!ISO) return src;
-  const out: Pt[] = [src[0]], flat = (i: number) => Math.abs(src[i][1] - src[i + 1][1]) < 0.5;
-  for (let i = 0; i < src.length - 1; ) {
-    if (!flat(i)) { out.push(src[i + 1]); i++; continue; }
-    // A flat run and the upright run after it become one leg.
-    const j = i + 2 < src.length && !flat(i + 1) ? i + 2 : i + 1;
-    out.push(...isoLeg(src[i], src[j]));
-    i = j;
+// Lines run on isometric axes only: upright, or 30 degrees either way. Bends are round.
+const T30 = Math.tan(Math.PI / 6);
+
+// Route from S to E with no hooks. With room for it: slant, upright, then a short slant into E.
+// Without room: two slants that meet at one point; first is 1 (down first) or -1 (up first).
+function leg(S: Pt, E: Pt, first: 1 | -1): Pt[] {
+  const X = Math.abs(E[0] - S[0]), sx = Math.sign(E[0] - S[0]) || 1, dy = E[1] - S[1];
+  if (Math.abs(dy) >= X * T30) {
+    const v = Math.sign(dy) || 1, L = Math.min(48, X / 2);
+    return [S, [E[0] - sx * L, S[1] + v * (X - L) * T30], [E[0] - sx * L, E[1] - v * L * T30], E];
   }
-  return out;
+  const run = (X + dy / (first * T30)) / 2;
+  return [S, [S[0] + sx * run, S[1] + first * run * T30], E];
 }
 
-// Route with wide round bends.
-function curve(pts: Pt[], r = 90): string {
+// Orthogonal-free path with wide round bends, never wider than half of either run.
+function curve(pts: Pt[], r = 70): string {
   let d = `M${pts[0][0]},${pts[0][1]}`;
   for (let i = 1; i < pts.length - 1; i++) {
     const [ax, ay] = pts[i - 1], [px, py] = pts[i], [bx, by] = pts[i + 1];
     const la = Math.hypot(px - ax, py - ay), lb = Math.hypot(bx - px, by - py);
+    if (la < 0.5 || lb < 0.5) continue;
     const k = Math.min(r, la / 2, lb / 2);
     d += `L${px - ((px - ax) / la) * k},${py - ((py - ay) / la) * k}Q${px},${py} ${px + ((bx - px) / lb) * k},${py + ((by - py) / lb) * k}`;
   }
@@ -89,43 +78,47 @@ function curve(pts: Pt[], r = 90): string {
 function draw() {
   svg.setAttribute('width', String(world.scrollWidth));
   svg.setAttribute('height', String(world.scrollHeight));
-  const c = box(core), f = box(feature), g = 12, T: Trace[] = [];
-  // Raised blocks: each has a side face of depth --d that runs down and right at 30 degrees.
-  const depth = (el: Element) => parseFloat(getComputedStyle(el).getPropertyValue('--d')) || 0;
-  const fd = depth(feature), fx = f.r + fd * 0.866, fy = fd * 0.5;
+  const c = box(core), f = box(feature), nm = box(core.querySelector('h1')!), g = 12, T: Trace[] = [];
 
-  // Rocketry: one line per project, up a gutter, then into each project.
-  const n = box($('rocketry'));
+  // Rocketry: three parallel lines go up, slant to a gutter left of the projects,
+  // and each one leaves the gutter with a slant into its own project.
+  const n = box($('rocketry')), y1 = (c.t + n.b) / 2;
   ['hydra', 'hells-kitchen', 'heartbreak'].forEach((id, i) => {
-    const a = box($(id)), sx = c.cx + (i - 1) * g, gx = n.l + 28 + i * g;
-    const ty = (c.t + n.b) / 2 + (2 - i) * g;
-    T.push({ a: '', b: id, name: id.replace(/-/g, ' '), pts: [[sx, c.t], [sx, ty], [gx, ty], [gx, a.t + 20], [a.l - 10, a.t + 20]] });
+    const a = box($(id)), sx = c.cx + (i - 1) * g, gx = n.l + 18 + i * g;
+    const ex = a.l - 14, ey = a.t + 24, y2 = y1 - Math.abs(sx - gx) * T30;
+    T.push({ a: '', b: id, name: id.replace(/-/g, ' '), pts: [[sx, c.t], [sx, y1], [gx, y2], [gx, ey + (ex - gx) * T30], [ex, ey]] });
   });
   T[2].label = 'rocketry'; T[2].at = [c.cx + 2 * g + 6, c.t - 20];
 
-  // Side lines start at the picture, clear of the name. Labels sit on the side of each line away from its slant.
-  // The about line starts low enough that its slant clears the name.
-  const nm = box(core.querySelector('h1')!), T30 = Math.tan(Math.PI / 6);
-  const ab = box(head('about')), ay = Math.min(f.cy - 10, Math.max(f.t + 16, nm.b + 14 + Math.max(0, nm.r - f.r) * T30));
-  T.push({ a: '', b: 'about', name: 'about', label: 'about', at: [fx + 14, ay + fy + 24], pts: [[fx, ay + fy], [ab.l - 48, ay + fy], [ab.l - 48, ab.cy], [ab.l - 10, ab.cy]] });
+  // About and robotics leave the right side of the picture. About goes up first, robotics down first, so they never cross.
+  const ab = box(head('about')), rb = box(head('robotics'));
+  const ay = Math.min(f.cy - 10, Math.max(f.t + 16, nm.b + 14 + Math.max(0, nm.r - f.r) * T30)), my = Math.max(ay + 84, f.cy + 30);
+  // Each label sits on the side its line leaves from: below a line that rises, above one that falls.
+  const side = (pts: Pt[]): Pt => [pts[0][0] + 14, pts[0][1] + (pts[1][1] < pts[0][1] ? 24 : -12)];
+  const pa = leg([f.r, ay], [ab.l - 14, ab.cy], -1), pr = leg([f.r, my], [rb.l - 14, rb.cy], 1);
+  T.push({ a: '', b: 'about', name: 'about', label: 'about', at: side(pa), pts: pa });
+  T.push({ a: '', b: 'robotics', name: 'robotics', label: 'robotics', at: side(pr), pts: pr });
 
-  const rb = box(head('robotics')), my = Math.max(ay + 50, f.cy + 30);
-  T.push({ a: '', b: 'robotics', name: 'robotics', label: 'robotics', at: [fx + 14, my + fy + 24], pts: [[fx, my + fy], [(fx + rb.l) / 2, my + fy], [(fx + rb.l) / 2, rb.cy], [rb.l - 10, rb.cy]] });
+  // Graphic design: one line from the picture's left side to the node, dipping below its heading.
+  const nd = box(node), wy = f.cy + 30;
+  T.push({ a: '', b: 'graphic-design', name: 'graphic design', label: 'graphic design', end: true, at: [f.l - 16, wy - 14], pts: leg([f.l, wy], [nd.r + 14, nd.cy], 1) });
 
-  // Graphic design: its own node, with a fan of lines to each work.
-  const nd = box(node), nk = depth(node), ndr = nd.r + nk * 0.866 + 4, ndy = nd.cy + nk * 0.5, wy = f.cy + 30, wx = (f.l + nd.r) / 2;
-  T.push({ a: '', b: 'graphic-design', name: 'graphic design', label: 'graphic design', end: true, at: [f.l - 16, wy - 14], pts: ISO ? [[f.l, wy], [ndr, wy], [ndr, ndy]] : [[f.l, wy], [wx, wy], [wx, ndy], [ndr, ndy]] });
-  const tiles = [...document.querySelectorAll<HTMLElement>('.tile')];
-  tiles.forEach((el, i) => {
-    // Upper lines turn nearer the node as they rise, lower ones as they fall, so no line crosses another.
-    const t = box(el), mid = (tiles.length - 1) / 2, sy = nd.cy + (i - mid) * 10;
-    const mx = (t.r + nd.l) / 2 - 20 + Math.abs(i - mid) * 16;
-    T.push({ a: 'graphic-design', b: el.dataset.at!, name: `graphic design work ${i + 1}`, pts: [[nd.l, sy], [mx, sy], [mx, t.cy + depth(el) * 0.5], [t.r + depth(el) * 0.866 + 8, t.cy + depth(el) * 0.5]] });
-  });
+  // Fan to the works: upper works leave the node's top edge, lower works its bottom edge.
+  // In each half the nearest work takes the leftmost start, so no line crosses another.
+  const tiles = [...document.querySelectorAll<HTMLElement>('.tile')].map((el) => ({ el, b: box(el) }));
+  const up = tiles.filter((t) => t.b.cy < nd.cy).reverse(), down = tiles.filter((t) => t.b.cy >= nd.cy);
+  ([[up, -1], [down, 1]] as const).forEach(([group, v]) => group.forEach((t, k) => {
+    const sx = nd.l + 12 + k * 14, sy = v < 0 ? nd.t : nd.b, ex = t.b.r + 14, X = sx - ex;
+    // End low enough on the work (or high enough, below the node) that the upright run keeps some length.
+    const lim = sy + v * (18 + X * T30);
+    const ey = v < 0 ? Math.max(t.b.t + 16, Math.min(t.b.cy, lim)) : Math.min(t.b.b - 16, Math.max(t.b.cy, lim));
+    const i = tiles.indexOf(t);
+    T.push({ a: 'graphic-design', b: t.el.dataset.at!, name: `graphic design work ${i + 1}`, pts: [[sx, sy], [sx, ey - v * X * T30], [ex, ey]] });
+  }));
 
   traces = T;
   svg.innerHTML = T.map((t, i) => {
-    const p = iso(t.pts), d = curve(p), a = p[0], e = p[p.length - 1];
+    const p = t.pts, d = curve(p), a = p[0], e = p[p.length - 1];
     const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}>${t.label}</text>` : '';
     return `<a href="#${t.b}" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${d}"/><path class="side" d="${d}" transform="translate(0 3)"/><path class="line" d="${d}"/><circle class="via" cx="${a[0]}" cy="${a[1]}" r="4"/><circle class="pad" cx="${e[0]}" cy="${e[1]}" r="6"/>${lab}</a>`;
   }).join('');
