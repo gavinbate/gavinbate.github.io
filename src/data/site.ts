@@ -1,14 +1,8 @@
 // All page content lives here. Edit this file to change text.
 
-export const nav = [
-  ['rocketry', '#rocketry'],
-  ['robotics', '#robotics'],
-  ['design projects', '#design-projects'],
-  ['graphic design', '#graphic-design'],
-] as const;
-
 export const rockets = [
   {
+    id: 'hydra',
     name: 'Launch Canada 2025: Hydra',
     figure: '1652 m',
     text: [
@@ -17,6 +11,7 @@ export const rockets = [
     ],
   },
   {
+    id: 'hells-kitchen',
     name: "Hell's Kitchen: 25 kN test stand",
     figure: '25 kN',
     text: [
@@ -25,6 +20,7 @@ export const rockets = [
     ],
   },
   {
+    id: 'heartbreak',
     name: 'Heartbreak',
     figure: 'G80T',
     text: [

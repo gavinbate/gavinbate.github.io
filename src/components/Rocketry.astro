@@ -1,10 +1,10 @@
 ---
 import { rockets } from '../data/site';
 ---
-<section id="rocketry">
+<section data-at="rocketry">
  <h2 class="px pink">rocketry</h2>
  {rockets.map((r, i) => (
-  <article class:list={['proj', { flip: i % 2 }]}>
+  <article class:list={['proj', { flip: i % 2 }]} data-at={r.id}>
    <div class:list={['fig', i === 0 ? 'pink' : 'grey']}><span class="px">{r.figure}</span></div>
    <div class="copy">
     <h3>{r.name}</h3>
