@@ -1,8 +1,13 @@
 ---
-import { graphicsCount } from '../data/site';
+import { graphics } from '../data/site';
 ---
-<section data-at="graphic-design">
- <h2 class="disp grey">graphic<br>design</h2>
- <div class="gd">{Array.from({ length: graphicsCount }, (_, i) => <div class:list={[i % 3 === 0 ? 'pink' : 'grey']}></div>)}</div>
- <p class="note">Grey and pink squares hold the place of the images and video from the current site.</p>
+<section class="gdmap" data-at="graphic-design" data-center>
+ <div class="gd-tiles">
+  {graphics.map((id, i) => <div class:list={['tile', i % 3 === 0 ? 'pink' : 'grey']} data-at={id} data-center></div>)}
+ </div>
+ <div class="gd-node">
+  <h2 class="disp grey">graphic<br>design</h2>
+  <div class="node-sq" id="gd-node"></div>
+  <p class="note">The squares hold the place of the images and video from the current site.</p>
+ </div>
 </section>

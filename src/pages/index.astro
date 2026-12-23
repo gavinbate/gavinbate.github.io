@@ -4,7 +4,6 @@ import Hub from '../components/Hub.astro';
 import About from '../components/About.astro';
 import Rocketry from '../components/Rocketry.astro';
 import Robotics from '../components/Robotics.astro';
-import DesignProjects from '../components/DesignProjects.astro';
 import GraphicDesign from '../components/GraphicDesign.astro';
 ---
 <Base>
@@ -15,7 +14,6 @@ import GraphicDesign from '../components/GraphicDesign.astro';
    <div class="cell in-n" style="--c:2;--r:1"><Rocketry /></div>
    <div class="cell in-ne" style="--c:3;--r:1"><About /></div>
    <div class="cell in-e" style="--c:3;--r:2"><Robotics /></div>
-   <div class="cell in-s" style="--c:2;--r:3"><DesignProjects /></div>
    <div class="cell in-w" style="--c:1;--r:2"><GraphicDesign /></div>
   </div>
  </div>
@@ -23,17 +21,22 @@ import GraphicDesign from '../components/GraphicDesign.astro';
 </Base>
 
 <script>
-// One continuous canvas. Each trace is a link: a click glides the view to its region.
+// One continuous canvas. Each trace joins two places. A click travels to the end farther from the view.
 const vp = document.getElementById('vp')!;
 const world = document.getElementById('world')!;
 const svg = document.getElementById('traces') as unknown as SVGSVGElement;
 const back = document.getElementById('back')!;
 const core = document.getElementById('core')!;
+const node = document.getElementById('gd-node')!;
 const $ = (k: string) => document.querySelector<HTMLElement>(`[data-at="${k}"]`)!;
 const head = (k: string) => $(k).querySelector<HTMLElement>('h2')!;
 
 type Pt = [number, number];
 type Box = { l: number; t: number; r: number; b: number; cx: number; cy: number };
+// a and b: the hash keys at each end ('' is the centre).
+type Trace = { a: string; b: string; name: string; label?: string; at?: Pt; end?: boolean; pts: Pt[] };
+let traces: Trace[] = [];
+
 function box(el: Element): Box {
   const w = world.getBoundingClientRect(), e = el.getBoundingClientRect();
   const l = e.left - w.left, t = e.top - w.top;
@@ -56,34 +59,39 @@ function curve(pts: Pt[], r = 90): string {
 function draw() {
   svg.setAttribute('width', String(world.scrollWidth));
   svg.setAttribute('height', String(world.scrollHeight));
-  const c = box(core), g = 12, T: { href: string; label?: string; at?: Pt; end?: boolean; pts: Pt[] }[] = [];
+  const c = box(core), g = 12, T: Trace[] = [];
 
   // Rocketry: one line per project, up a gutter, then into each project.
-  const arts = ['hydra', 'hells-kitchen', 'heartbreak'];
   const n = box($('rocketry'));
-  arts.forEach((id, i) => {
+  ['hydra', 'hells-kitchen', 'heartbreak'].forEach((id, i) => {
     const a = box($(id)), sx = c.cx + (i - 1) * g, gx = n.l + 28 + i * g;
     const ty = (c.t + n.b) / 2 + (2 - i) * g;
-    T.push({ href: '#' + id, pts: [[sx, c.t], [sx, ty], [gx, ty], [gx, a.t + 20], [a.l - 10, a.t + 20]] });
+    T.push({ a: '', b: id, name: id.replace(/-/g, ' '), pts: [[sx, c.t], [sx, ty], [gx, ty], [gx, a.t + 20], [a.l - 10, a.t + 20]] });
   });
   T[2].label = 'rocketry'; T[2].at = [c.cx + 2 * g, c.t - 16];
 
   const ab = box(head('about'));
-  T.push({ href: '#about', label: 'about', at: [c.r + 14, c.t + 10], pts: [[c.r, c.t + 24], [ab.l - 48, c.t + 24], [ab.l - 48, ab.cy], [ab.l - 10, ab.cy]] });
+  T.push({ a: '', b: 'about', name: 'about', label: 'about', at: [c.r + 14, c.t + 10], pts: [[c.r, c.t + 24], [ab.l - 48, c.t + 24], [ab.l - 48, ab.cy], [ab.l - 10, ab.cy]] });
 
   const rb = box(head('robotics')), my = c.cy + 40;
-  T.push({ href: '#robotics', label: 'robotics', at: [c.r + 14, my - 10], pts: [[c.r, my], [(c.r + rb.l) / 2, my], [(c.r + rb.l) / 2, rb.cy], [rb.l - 10, rb.cy]] });
+  T.push({ a: '', b: 'robotics', name: 'robotics', label: 'robotics', at: [c.r + 14, my - 10], pts: [[c.r, my], [(c.r + rb.l) / 2, my], [(c.r + rb.l) / 2, rb.cy], [rb.l - 10, rb.cy]] });
 
-  const dp = box(head('design-projects')), dx = c.cx - 60, dy = (c.b + dp.t) / 2;
-  T.push({ href: '#design-projects', label: 'design projects', end: true, at: [dx - 10, c.b + 24], pts: [[dx, c.b], [dx, dy], [dp.l - 40, dy], [dp.l - 40, dp.cy], [dp.l - 10, dp.cy]] });
+  // Graphic design: its own node, with a fan of lines to each work.
+  const nd = box(node), wy = c.cy + 40, wx = (c.l + nd.r) / 2;
+  T.push({ a: '', b: 'graphic-design', name: 'graphic design', label: 'graphic design', end: true, at: [c.l - 14, wy - 10], pts: [[c.l, wy], [wx, wy], [wx, nd.cy], [nd.r, nd.cy]] });
+  const tiles = [...document.querySelectorAll<HTMLElement>('.tile')];
+  tiles.forEach((el, i) => {
+    // Upper lines turn nearer the node as they rise, lower ones as they fall, so no line crosses another.
+    const t = box(el), mid = (tiles.length - 1) / 2, sy = nd.cy + (i - mid) * 10;
+    const mx = (t.r + nd.l) / 2 - 20 + Math.abs(i - mid) * 16;
+    T.push({ a: 'graphic-design', b: el.dataset.at!, name: `graphic design work ${i + 1}`, pts: [[nd.l, sy], [mx, sy], [mx, t.cy], [t.r + 10, t.cy]] });
+  });
 
-  const gd = box(head('graphic-design')), wy = c.cy + 40;
-  T.push({ href: '#graphic-design', label: 'graphic design', end: true, at: [c.l - 14, wy - 10], pts: [[c.l, wy], [(c.l + gd.r) / 2, wy], [(c.l + gd.r) / 2, gd.cy], [gd.r + 10, gd.cy]] });
-
-  svg.innerHTML = T.map((t) => {
+  traces = T;
+  svg.innerHTML = T.map((t, i) => {
     const d = curve(t.pts), a = t.pts[0], e = t.pts[t.pts.length - 1];
     const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}>${t.label}</text>` : '';
-    return `<a href="${t.href}" aria-label="${t.label ?? t.href.slice(1).replace(/-/g, ' ')}"><path class="hit" d="${d}"/><path class="line" d="${d}"/><circle class="via" cx="${a[0]}" cy="${a[1]}" r="4"/><circle class="pad" cx="${e[0]}" cy="${e[1]}" r="6"/>${lab}</a>`;
+    return `<a href="#${t.b}" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${d}"/><path class="line" d="${d}"/><circle class="via" cx="${a[0]}" cy="${a[1]}" r="4"/><circle class="pad" cx="${e[0]}" cy="${e[1]}" r="6"/>${lab}</a>`;
   }).join('');
 }
 
@@ -94,16 +102,30 @@ function go(smooth: boolean) {
   const el = key ? document.querySelector<HTMLElement>(`[data-at="${CSS.escape(key)}"]`) : null;
   const W = vp.clientWidth, H = vp.clientHeight;
   let left: number, top: number;
-  if (el) {
+  if (el && !el.hasAttribute('data-center')) {
     const cell = box(el.closest('.cell')!), b = box(el);
     left = cell.l; top = b.t - 24;
   } else {
-    const c = box(core);
+    const c = box(el ?? core);
     left = c.cx - W / 2; top = c.cy - H / 2;
   }
   vp.scrollTo({ left, top, behavior: smooth && !still.matches ? 'smooth' : 'auto' });
   back.hidden = !el;
 }
+
+// A click on a line travels to whichever end is farther from the middle of the view.
+svg.addEventListener('click', (ev) => {
+  const link = (ev.target as Element).closest('a');
+  if (!link) return;
+  ev.preventDefault();
+  const t = traces[+link.getAttribute('data-i')!];
+  const vx = vp.scrollLeft + vp.clientWidth / 2, vy = vp.scrollTop + vp.clientHeight / 2;
+  const s = t.pts[0], e = t.pts[t.pts.length - 1];
+  const nearB = Math.hypot(e[0] - vx, e[1] - vy) < Math.hypot(s[0] - vx, s[1] - vy);
+  const to = nearB ? t.a : t.b;
+  if (location.hash.slice(1) === to) go(true);
+  else location.hash = to;
+});
 
 function redraw() { draw(); go(false); }
 window.addEventListener('hashchange', () => go(true));

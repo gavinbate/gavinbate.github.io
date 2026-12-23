@@ -30,13 +30,5 @@ export const rockets = [
   },
 ];
 
-export const design = [
-  ['The problem', 'Mining-related water contamination in British Columbia. The team reviewed existing fixes, generated new ones and used data to pick one to prototype.'],
-  ['Two finalists', 'A testing kit: easy to use, low cost, lower precision than a lab. A mobile water lab trailer: high precision, high cost.'],
-  ['The test', "A phone accelerometer on a bumpy road showed vibration above the safe limit for the trailer's instruments. The kit won."],
-  ['The prototype', 'An off-the-shelf kit in a rugged case, with new instructions. Paper records slowed tests down, so Gavin wrote a Python program to guide each test, record results and export a spreadsheet.'],
-  ['The team', 'Three people did a project meant for five, in three months. They met often, split the work and kept minutes.'],
-] as const;
-
-// Replace with real images: put files in public/gd/ and render <img> tags.
-export const graphicsCount = 6;
+// Graphic design works. Replace with real images: put files in public/gd/ and add an img path.
+export const graphics = ['gd-1', 'gd-2', 'gd-3', 'gd-4', 'gd-5', 'gd-6'];
