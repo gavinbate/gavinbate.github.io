@@ -9,98 +9,104 @@ import GraphicDesign from '../components/GraphicDesign.astro';
 ---
 <Base>
  <div class="vp" id="vp">
-  <a class="back" id="back" href="#">← centre</a>
   <div class="world" id="world">
    <svg class="traces" id="traces"></svg>
-   <div class="cell hub" style="--c:1;--r:1" data-cell="hub"><Hub /></div>
-   <div class="cell in-n" style="--c:1;--r:0" data-cell="n"><Rocketry /></div>
-   <div class="cell in-e" style="--c:2;--r:1" data-cell="e"><Robotics /></div>
-   <div class="cell in-s" style="--c:1;--r:2" data-cell="s"><DesignProjects /></div>
-   <div class="cell in-w" style="--c:0;--r:1" data-cell="w"><GraphicDesign /></div>
-   <div class="cell in-ne" style="--c:2;--r:0" data-cell="ne"><About /></div>
+   <div class="cell hub" style="--c:2;--r:2"><Hub /></div>
+   <div class="cell in-n" style="--c:2;--r:1"><Rocketry /></div>
+   <div class="cell in-ne" style="--c:3;--r:1"><About /></div>
+   <div class="cell in-e" style="--c:3;--r:2"><Robotics /></div>
+   <div class="cell in-s" style="--c:2;--r:3"><DesignProjects /></div>
+   <div class="cell in-w" style="--c:1;--r:2"><GraphicDesign /></div>
   </div>
  </div>
+ <a class="back" id="back" href="#" hidden>← centre</a>
 </Base>
 
 <script>
-// Map: each trace is a link. A click pans the world to the trace's region.
+// One continuous canvas. Each trace is a link: a click glides the view to its region.
 const vp = document.getElementById('vp')!;
 const world = document.getElementById('world')!;
 const svg = document.getElementById('traces') as unknown as SVGSVGElement;
 const back = document.getElementById('back')!;
-const feature = document.getElementById('feature')!;
-const NS = 'http://www.w3.org/2000/svg';
-const cells = [...document.querySelectorAll<HTMLElement>('.cell')];
+const core = document.getElementById('core')!;
+const $ = (k: string) => document.querySelector<HTMLElement>(`[data-at="${k}"]`)!;
+const head = (k: string) => $(k).querySelector<HTMLElement>('h2')!;
 
 type Pt = [number, number];
-// Cut each inner corner at 45 degrees, like a circuit board trace.
-function chamfer(pts: Pt[], r = 0): string {
+type Box = { l: number; t: number; r: number; b: number; cx: number; cy: number };
+function box(el: Element): Box {
+  const w = world.getBoundingClientRect(), e = el.getBoundingClientRect();
+  const l = e.left - w.left, t = e.top - w.top;
+  return { l, t, r: l + e.width, b: t + e.height, cx: l + e.width / 2, cy: t + e.height / 2 };
+}
+
+// Orthogonal route with wide round bends.
+function curve(pts: Pt[], r = 90): string {
   let d = `M${pts[0][0]},${pts[0][1]}`;
   for (let i = 1; i < pts.length - 1; i++) {
     const [ax, ay] = pts[i - 1], [px, py] = pts[i], [bx, by] = pts[i + 1];
     const la = Math.hypot(px - ax, py - ay), lb = Math.hypot(bx - px, by - py);
     const k = Math.min(r, la / 2, lb / 2);
-    d += `L${px - ((px - ax) / la) * k},${py - ((py - ay) / la) * k}L${px + ((bx - px) / lb) * k},${py + ((by - py) / lb) * k}`;
+    d += `L${px - ((px - ax) / la) * k},${py - ((py - ay) / la) * k}Q${px},${py} ${px + ((bx - px) / lb) * k},${py + ((by - py) / lb) * k}`;
   }
   const e = pts[pts.length - 1];
   return d + `L${e[0]},${e[1]}`;
 }
 
 function draw() {
-  const W = vp.clientWidth, H = vp.clientHeight;
-  const s = feature.offsetWidth, x0 = W + feature.offsetLeft, y0 = H + feature.offsetTop;
-  const cx = x0 + s / 2, cy = y0 + s / 2, g = 12, run = 40;
-  svg.setAttribute('viewBox', `0 0 ${3 * W} ${3 * H}`);
-  // Each trace: link, label, label position, points (world px).
-  const T: { href: string; label?: string; at?: Pt; end?: boolean; pts: Pt[] }[] = [];
-  // North: rocketry bus, one line per project.
-  ['hydra', 'hells-kitchen', 'heartbreak'].forEach((id, i) => {
-    const x = cx + s * 0.12 + i * g;
-    const ty = y0 - (y0 - H) * 0.45 - i * g * 0.414;
-    T.push({ href: '#' + id, pts: [[x, y0], [x, ty], [x - 48, ty - 48], [x - 48, H - run]] });
+  svg.setAttribute('width', String(world.scrollWidth));
+  svg.setAttribute('height', String(world.scrollHeight));
+  const c = box(core), g = 12, T: { href: string; label?: string; at?: Pt; end?: boolean; pts: Pt[] }[] = [];
+
+  // Rocketry: one line per project, up a gutter, then into each project.
+  const arts = ['hydra', 'hells-kitchen', 'heartbreak'];
+  const n = box($('rocketry'));
+  arts.forEach((id, i) => {
+    const a = box($(id)), sx = c.cx + (i - 1) * g, gx = n.l + 28 + i * g;
+    const ty = (c.t + n.b) / 2 + (2 - i) * g;
+    T.push({ href: '#' + id, pts: [[sx, c.t], [sx, ty], [gx, ty], [gx, a.t + 20], [a.l - 10, a.t + 20]] });
   });
-  T[0].label = 'rocketry'; T[0].at = [cx + s * 0.12 + 3 * g + 6 - 48, H + 28];
-  // North-east: about, a 45 degree run to the corner.
-  { const sx = x0 + s, sy = y0, k = Math.min(2 * W - sx, sy - H);
-    T.push({ href: '#about', label: 'about', end: true, at: [2 * W - 16, H + 28], pts: [[sx, sy], [sx + k, sy - k], [2 * W + run, H - run]] }); }
-  // East: robotics.
-  { const y = cy + s * 0.18, m = x0 + s + (2 * W - x0 - s) * 0.5;
-    T.push({ href: '#robotics', label: 'robotics', end: true, at: [2 * W - 16, y + 26], pts: [[x0 + s, y], [m, y], [m + 36, y + 36], [2 * W + run, y + 36]] }); }
-  // South: design projects.
-  { const x = cx - s * 0.2, m = y0 + s + (2 * H - y0 - s) * 0.5;
-    T.push({ href: '#design-projects', label: 'design projects', at: [x - 36 + 8, 2 * H - 16], pts: [[x, y0 + s], [x, m], [x - 36, m + 36], [x - 36, 2 * H + run]] }); }
-  // West: graphic design.
-  { const y = cy + s * 0.3, m = W + (x0 - W) * 0.5;
-    T.push({ href: '#graphic-design', label: 'graphic design', at: [W + 16, y + 36 - 10], pts: [[x0, y], [m, y], [m - 36, y + 36], [W - run, y + 36]] }); }
+  T[2].label = 'rocketry'; T[2].at = [c.cx + 2 * g, c.t - 16];
+
+  const ab = box(head('about'));
+  T.push({ href: '#about', label: 'about', at: [c.r + 14, c.t + 10], pts: [[c.r, c.t + 24], [ab.l - 48, c.t + 24], [ab.l - 48, ab.cy], [ab.l - 10, ab.cy]] });
+
+  const rb = box(head('robotics')), my = c.cy + 40;
+  T.push({ href: '#robotics', label: 'robotics', at: [c.r + 14, my - 10], pts: [[c.r, my], [(c.r + rb.l) / 2, my], [(c.r + rb.l) / 2, rb.cy], [rb.l - 10, rb.cy]] });
+
+  const dp = box(head('design-projects')), dx = c.cx - 60, dy = (c.b + dp.t) / 2;
+  T.push({ href: '#design-projects', label: 'design projects', end: true, at: [dx - 10, c.b + 24], pts: [[dx, c.b], [dx, dy], [dp.l - 40, dy], [dp.l - 40, dp.cy], [dp.l - 10, dp.cy]] });
+
+  const gd = box(head('graphic-design')), wy = c.cy + 40;
+  T.push({ href: '#graphic-design', label: 'graphic design', end: true, at: [c.l - 14, wy - 10], pts: [[c.l, wy], [(c.l + gd.r) / 2, wy], [(c.l + gd.r) / 2, gd.cy], [gd.r + 10, gd.cy]] });
 
   svg.innerHTML = T.map((t) => {
-    const d = chamfer(t.pts), a = t.pts[0], e = t.pts[t.pts.length - 1];
+    const d = curve(t.pts), a = t.pts[0], e = t.pts[t.pts.length - 1];
     const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}>${t.label}</text>` : '';
-    return `<a href="${t.href}" aria-label="${t.label ?? t.href.slice(1).replace('-', ' ')}"><path class="hit" d="${d}"/><path class="line" d="${d}"/><circle class="via" cx="${a[0]}" cy="${a[1]}" r="4"/><circle class="pad" cx="${e[0]}" cy="${e[1]}" r="6"/>${lab}</a>`;
+    return `<a href="${t.href}" aria-label="${t.label ?? t.href.slice(1).replace(/-/g, ' ')}"><path class="hit" d="${d}"/><path class="line" d="${d}"/><circle class="via" cx="${a[0]}" cy="${a[1]}" r="4"/><circle class="pad" cx="${e[0]}" cy="${e[1]}" r="6"/>${lab}</a>`;
   }).join('');
-  go(false);
 }
 
-// Pan to the region that holds the hash target.
-function go(animate = true) {
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+// Glide to the hash target, or to the centre.
+function go(smooth: boolean) {
   const key = location.hash.slice(1);
-  const target = key ? document.querySelector<HTMLElement>(`[data-at="${CSS.escape(key)}"]`) : null;
-  const cell = target?.closest<HTMLElement>('.cell') ?? cells[0];
-  const st = getComputedStyle(cell);
-  const c = +st.getPropertyValue('--c'), r = +st.getPropertyValue('--r');
-  world.classList.toggle('still', !animate);
-  world.style.transform = `translate(${-c * 100 / 3}%,${-r * 100 / 3}%)`;
-  vp.scrollTo(0, 0);
-  const home = cell.dataset.cell === 'hub';
-  cells.forEach((x) => (x.inert = x !== cell));
-  svg.inert = !home;
-  back.hidden = home;
-  if (target && target !== cell.firstElementChild) cell.scrollTop = target.offsetTop - 24;
-  else cell.scrollTop = 0;
+  const el = key ? document.querySelector<HTMLElement>(`[data-at="${CSS.escape(key)}"]`) : null;
+  const W = vp.clientWidth, H = vp.clientHeight;
+  let left: number, top: number;
+  if (el) {
+    const cell = box(el.closest('.cell')!), b = box(el);
+    left = cell.l; top = b.t - 24;
+  } else {
+    const c = box(core);
+    left = c.cx - W / 2; top = c.cy - H / 2;
+  }
+  vp.scrollTo({ left, top, behavior: smooth && !still.matches ? 'smooth' : 'auto' });
+  back.hidden = !el;
 }
 
+function redraw() { draw(); go(false); }
 window.addEventListener('hashchange', () => go(true));
-const ro = new ResizeObserver(draw);
+const ro = new ResizeObserver(redraw);
 ro.observe(vp);
-document.fonts?.ready.then(draw);
 </script>
