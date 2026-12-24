@@ -19,6 +19,14 @@ import GraphicDesign from '../components/GraphicDesign.astro';
    <div class="cell in-s" style="--c:2;--r:3"><About /></div>
   </div>
  </div>
+ <nav class="nav" id="nav" aria-label="Map">
+  <a href="#" data-k="" class="home">gavin bate</a>
+  <a href="#space-systems" data-k="space-systems" style="--c:var(--blue)">space systems</a>
+  <a href="#rocketry" data-k="rocketry" style="--c:var(--red)">rocketry</a>
+  <a href="#robotics" data-k="robotics" style="--c:var(--black)">robotics</a>
+  <a href="#graphic-design" data-k="graphic-design" style="--c:var(--yellow)">graphic design</a>
+  <a href="#about" data-k="about" style="--c:var(--pink)">about</a>
+ </nav>
  <a class="back" id="back" href="#" hidden>← centre</a>
 </Base>
 
@@ -28,6 +36,7 @@ const vp = document.getElementById('vp')!;
 const world = document.getElementById('world')!;
 const svg = document.getElementById('traces') as unknown as SVGSVGElement;
 const back = document.getElementById('back')!;
+const nav = document.getElementById('nav')!;
 const core = document.getElementById('core')!;
 const node = document.getElementById('gd-node')!;
 const feature = document.getElementById('feature')!;
@@ -171,20 +180,24 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 function go(smooth: boolean) {
   const key = location.hash.slice(1);
   const el = key ? document.querySelector<HTMLElement>(`[data-at="${CSS.escape(key)}"]`) : null;
-  const W = vp.clientWidth, H = vp.clientHeight;
+  // The top bar covers the top of the view, so every place is framed below it.
+  const W = vp.clientWidth, N = nav.offsetHeight, H = vp.clientHeight - N;
   let left: number, top: number;
   if (el && !el.hasAttribute('data-center')) {
     const cell = box(el.closest('.cell')!), b = box(el), hd2 = el.querySelector('h2');
     // A west region opens at its heading, the end nearest the centre. A project opens at its own left edge.
-    if (el.closest('.in-w') && hd2) { const h2 = box(hd2); left = h2.r + 120 - W; top = h2.t - 24; }
-    else if (el.tagName === 'ARTICLE') { left = b.l - 48; top = b.t - 24; }
-    else { left = cell.l; top = b.t - 24; }
+    if (el.closest('.in-w') && hd2) { const h2 = box(hd2); left = h2.r + 120 - W; top = h2.t - 24 - N; }
+    else if (el.tagName === 'ARTICLE') { left = b.l - 48; top = b.t - 24 - N; }
+    else { left = cell.l; top = b.t - 24 - N; }
   } else {
     const c = box(el?.querySelector('[data-focus]') ?? el ?? core);
-    left = c.cx - W / 2; top = c.cy - H / 2;
+    left = c.cx - W / 2; top = c.cy - H / 2 - N;
   }
   vp.scrollTo({ left, top, behavior: smooth && !still.matches ? 'smooth' : 'auto' });
   back.hidden = !el;
+  // Mark the region of the current place in the top bar.
+  const region = el ? el.closest('section')?.dataset.at ?? key : '';
+  nav.querySelectorAll('a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.k === region));
 }
 
 // A click on a line travels to whichever end is farther from the middle of the view.

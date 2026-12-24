@@ -57,7 +57,7 @@ section{padding:clamp(24px,5vw,72px) var(--pad);max-width:1300px;margin:0 auto}
 .js body{overflow:hidden}
 .js .vp{position:fixed;inset:0;overflow:auto;scrollbar-width:none}
 .js .vp::-webkit-scrollbar{display:none}
-.js .world{position:relative;display:grid;grid-template-columns:max-content 100vw 100vw;grid-template-rows:auto minmax(100vh,auto) auto;padding:40vh 0}
+.js .world{position:relative;display:grid;grid-template-columns:max-content 100vw 100vw;grid-template-rows:auto minmax(100vh,auto) auto;gap:55vh 45vw;padding:40vh 40vw}
 .js .traces{display:block;position:absolute;left:0;top:0;z-index:1;pointer-events:none;overflow:visible}
 .js .cell{grid-column:var(--c);grid-row:var(--r);position:relative;overflow-x:clip}
 .js .in-n,.js .in-ne{align-self:end}.js .in-s{align-self:start}
@@ -96,5 +96,13 @@ section.rk{max-width:none;width:max-content;margin:0 0 0 auto;display:flex;flex-
 .rk-row{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:clamp(32px,5vw,72px)}
 .rk .proj{display:flex;flex-direction:column;gap:20px;width:clamp(250px,26vw,380px);margin:0}
 .rk .fig .disp{font-size:clamp(36px,5vw,80px)}
-/* the north regions sit well above the centre, so their lines leave the centre view straight */
-.js .in-n section,.js .in-ne section{padding-bottom:max(120px,40vh)}
+
+/* top bar: one link per region, in the region's colour */
+.nav{display:none}
+.js .nav{display:flex;position:fixed;z-index:4;top:0;left:0;right:0;gap:clamp(16px,3vw,40px);align-items:center;height:52px;padding:0 var(--pad);background:var(--white);border-bottom:2px solid var(--black);overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:15px;text-decoration:none;letter-spacing:-.01em}
+.nav a:not(.home)::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.nav .home{margin-right:auto;font-size:17px}
+.nav a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+@media(max-width:700px){.nav .home{margin-right:8px}}
