@@ -9,7 +9,6 @@ import Robotics from '../components/Robotics.astro';
 import GraphicDesign from '../components/GraphicDesign.astro';
 ---
 <Base>
- <div class="para" id="para" aria-hidden="true"></div>
  <div class="vp" id="vp">
   <div class="world" id="world">
    <svg class="traces" id="traces"></svg>
@@ -43,11 +42,6 @@ import GraphicDesign from '../components/GraphicDesign.astro';
 <script>
 // One continuous canvas. Each trace joins two places. A click travels to the end farther from the view.
 const vp = document.getElementById('vp')!;
-// Depth: a faint square grid sits far behind the map. It moves at a small share of the map's speed, so it reads as a far plane.
-const para = document.getElementById('para')!;
-const PARA = 0.3;
-const moveGrid = () => { para.style.backgroundPosition = `${-vp.scrollLeft * PARA}px ${-vp.scrollTop * PARA}px`; };
-vp.addEventListener('scroll', () => requestAnimationFrame(moveGrid), { passive: true });
 const world = document.getElementById('world')!;
 const svg = document.getElementById('traces') as unknown as SVGSVGElement;
 const back = document.getElementById('back')!;
@@ -272,7 +266,7 @@ function draw() {
   svg.innerHTML = `<g class="sides">${T.map((t, i) => `<path class="side ${t.c}" d="${ds[i]}" transform="translate(0 3)"/>`).join('')}${T.map((t, i) => `<g class="side ${t.c}">${tip(i, 3)}</g>`).join('')}</g>` + T.map((t, i) => {
     const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}${t.size ? ` font-size="${t.size}"` : ''}${t.ink ? ' class="ink"' : ''}>${t.label}</text>` : '';
     const D = t.dp ?? t.pts[0], d0 = t.dot ? `<circle cx="${D[0]}" cy="${D[1]}" r="${t.dot}"/>` : '';
-    return `<a href="#${t.b}" class="${t.c} thin" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${ds[i]}"/><path class="line" d="${ds[i]}"/>${tip(i)}${d0}${lab}</a>`;
+    return `<a href="#${t.b}" class="${t.c} thin${t.a === '' ? ' hubline' : ''}" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${ds[i]}"/><path class="line" d="${ds[i]}"/>${tip(i)}${d0}${lab}</a>`;
   }).join('');
 }
 
@@ -337,8 +331,8 @@ function go(smooth: boolean) {
   const W = vp.clientWidth, N = nav.offsetHeight, H = vp.clientHeight - N;
   let [left, top] = flat(() => {
     if (!el) {
-      // The centre view frames the header, the model and the dot labels.
-      const c = box(core), bs = [c, ...[...svg.querySelectorAll('text')].map(box)].filter((q) => Math.abs(q.cy - c.cy) < c.h);
+      // The centre view frames the header, the model and the labels of the centre lines.
+      const c = box(core), bs = [c, ...[...svg.querySelectorAll('.hubline text')].map(box)].filter((q) => Math.abs(q.cy - c.cy) < c.h);
       const l = Math.min(...bs.map((q) => q.l)), r = Math.max(...bs.map((q) => q.r));
       return [(l + r) / 2 - W / 2, c.cy - H / 2 - N];
     }

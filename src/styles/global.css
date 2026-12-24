@@ -121,7 +121,7 @@ p{margin:0 0 18px;max-width:62ch}
 @media(max-width:700px){.nav .map-btn{position:fixed;right:12px;bottom:16px;width:44px;height:44px;background:var(--white);border:2px solid var(--black)}}
 
 /* isometric grid behind the map: vertical and 30° lines, faint, moving with the map */
-.js .world{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1.7320508 1' preserveAspectRatio='none'%3E%3Cpath d='M0 0V1M.8660254 0V1M0 1L1.7320508 0M0 0L1.7320508 1' fill='none' stroke='%233651A3' stroke-opacity='.1' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");background-size:calc(20.78461 * var(--u)) calc(12 * var(--u));background-position:var(--px) var(--py)}
+.js .world{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1.7320508 1' preserveAspectRatio='none'%3E%3Cpath d='M0 0V1M.8660254 0V1M0 1L1.7320508 0M0 0L1.7320508 1' fill='none' stroke='%233651A3' stroke-opacity='.16' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");background-size:calc(20.78461 * var(--u)) calc(12 * var(--u));background-position:var(--px) var(--py)}
 .js .bx.art{object-fit:contain;pointer-events:none}
 
 /* about: headshot photo and links */
@@ -141,8 +141,5 @@ p{margin:0 0 18px;max-width:62ch}
 .traces g.side .tip{stroke:color-mix(in srgb,var(--c) 55%,#000)}
 .js .vp.thick .traces .tip{stroke-width:4}
 
-/* far grid: a faint square grid behind the map that moves slowly with it (script in pages/index.astro) */
-.para{display:none}
-.js .para{display:block;position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,0,0,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.028) 1px,transparent 1px);background-size:96px 96px}
 /* arrowheads keep their size, except in the map view, where they grow with the lines */
 .traces{--ts:1}.js .vp.thick .traces{--ts:var(--tsk,1)}
