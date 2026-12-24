@@ -143,3 +143,6 @@ p{margin:0 0 18px;max-width:62ch}
 
 /* arrowheads keep their size, except in the map view, where they grow with the lines */
 .traces{--ts:1}.js .vp.thick .traces{--ts:var(--tsk,1)}
+
+/* opening animation: the centre and the lines stay hidden until the script starts the intro (pages/index.astro) */
+.intro .core,.intro .traces{visibility:hidden}

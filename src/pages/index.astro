@@ -383,7 +383,74 @@ svg.addEventListener('click', (ev) => {
 
 function redraw() { flat(draw); go(false); }
 window.addEventListener('hashchange', () => go(true));
-window.addEventListener('load', redraw);
+// Opening animation, once, on the centre view only. The logo builds piece by piece on isometric axes,
+// the name types in, then every line draws out from the centre and its dot, arrowhead and label pop in.
+// A click, a key or a scroll skips to the end. With reduced motion, the page shows at once.
+function intro() {
+  const root = document.documentElement;
+  if (!root.classList.contains('intro')) return;
+  const all: Animation[] = [];
+  const ease = 'cubic-bezier(.2,.9,.25,1.15)';
+  const play = (el: Element, k: Keyframe[], o: KeyframeAnimationOptions) => all.push(el.animate(k, { fill: 'backwards', ...o }));
+  const logo = core.querySelector('h1 svg')!, parts = [...logo.children];
+  // Children, in file order: defs, Gavin, nut, wrench, rocket, station, Bate. Each slides in along an isometric axis.
+  const iso = (x: number, y: number) => `translate(${x * 0.866 * 90}px,${y * 0.5 * 90}px)`;
+  const from: Record<number, string> = { 1: '', 2: iso(1, 1), 3: iso(1, -1), 4: iso(-1, 1), 5: iso(-1, -1), 6: '' };
+  const order = [5, 4, 3, 2];
+  order.forEach((i, n) => parts[i] && play(parts[i], [{ transform: from[i], opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 650, delay: 150 + n * 220, easing: ease }));
+  // The name types in, letter by letter: Gavin has five steps, Bate four.
+  const t0 = 150 + order.length * 220 + 350;
+  // Each word gets a clip rectangle that widens in steps, so whole letters appear one at a time.
+  const NS = 'http://www.w3.org/2000/svg';
+  const defs = logo.querySelector('defs') ?? logo.insertBefore(document.createElementNS(NS, 'defs'), logo.firstChild);
+  const clips: Element[] = [];
+  const timers: number[] = [], reveal: (() => void)[] = [];
+  let typed: Promise<unknown> = Promise.resolve();
+  [[1, 5, t0], [6, 4, t0 + 5 * 90 + 120]].forEach(([i, s, d]) => {
+    const part = parts[i] as SVGGraphicsElement;
+    if (!part) return;
+    const bb = part.getBBox(), cp = document.createElementNS(NS, 'clipPath'), r = document.createElementNS(NS, 'rect');
+    cp.id = `intro-clip-${i}`;
+    Object.entries({ x: bb.x - 4, y: bb.y - 4, width: bb.width + 8, height: bb.height + 8 }).forEach(([k, v]) => r.setAttribute(k, String(v)));
+    cp.append(r); defs.append(cp); clips.push(cp);
+    part.setAttribute('clip-path', `url(#${cp.id})`);
+    // Width steps on timers: CSS animation does not reach shapes inside a clipPath in every browser.
+    const full = bb.width + 8;
+    r.setAttribute('width', '0');
+    for (let k = 1; k <= s; k++) timers.push(window.setTimeout(() => r.setAttribute('width', String((full * k) / s)), d + (k - 1) * 90));
+    reveal.push(() => r.setAttribute('width', String(full)));
+  });
+  typed = new Promise((res) => timers.push(window.setTimeout(res, t0 + 9 * 90 + 200)));
+  const t1 = t0 + 9 * 90 + 320;
+  play(document.getElementById('roles')!, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: t1, easing: 'ease-out' });
+  // Lines: centre lines first, then the project lines that leave the nodes.
+  const t2 = t1 + 250;
+  svg.querySelectorAll<SVGAElement>(':scope > a').forEach((a) => {
+    const t = traces[+a.dataset.i!], hub = t && t.a === '';
+    const d = t2 + (hub ? 0 : 700), line = a.querySelector<SVGPathElement>('.line')!, side = svg.querySelector<SVGPathElement>(`.sides path:nth-of-type(${+a.dataset.i! + 1})`);
+    const len = line.getTotalLength(), dur = Math.min(1100, 350 + len * 0.6);
+    for (const p of [line, side]) if (p) { p.style.strokeDasharray = `${len}`; play(p, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: dur, delay: d, easing: 'cubic-bezier(.5,0,.2,1)' }); }
+    a.querySelectorAll('circle').forEach((e) => play(e, [{ transform: 'scale(0)', transformOrigin: 'center', transformBox: 'fill-box' }, { transform: 'scale(1)', transformOrigin: 'center', transformBox: 'fill-box' }], { duration: 300, delay: d - 150, easing: ease }));
+    a.querySelectorAll('text').forEach((e) => play(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: d + 150 }));
+    a.querySelectorAll('.tip').forEach((e) => play(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: d + dur - 80 }));
+    svg.querySelectorAll(`.sides g:nth-of-type(${+a.dataset.i! + 1}) .tip`).forEach((e) => play(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: d + dur - 80 }));
+  });
+  // The test stand fades in as the lines finish.
+  play(document.getElementById('feature')!, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: t2 + 500, easing: 'ease-out' });
+  root.classList.remove('intro');
+  const skip = () => { all.forEach((x) => x.finish()); timers.forEach(clearTimeout); reveal.forEach((f) => f()); off(); finish(); };
+  const off = () => ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((e) => removeEventListener(e, skip));
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((e) => addEventListener(e, skip, { passive: true }));
+  let done = false;
+  function finish() {
+    if (done) return; done = true;
+    off();
+    svg.querySelectorAll<SVGElement>('.line, .side').forEach((p) => p.style.removeProperty('stroke-dasharray'));
+    clips.forEach((cp) => { logo.querySelector(`[clip-path="url(#${cp.id})"]`)?.removeAttribute('clip-path'); cp.remove(); });
+  }
+  Promise.all([typed, ...all.map((x) => x.finished.catch(() => {}))]).then(finish);
+}
+window.addEventListener('load', () => { redraw(); intro(); });
 const ro = new ResizeObserver(redraw);
 ro.observe(vp);
 </script>
