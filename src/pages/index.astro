@@ -270,6 +270,15 @@ function draw() {
     const D = t.dp ?? t.pts[0], d0 = t.dot ? `<circle cx="${D[0]}" cy="${D[1]}" r="${t.dot}"/>` : '';
     return `<a href="#${t.b}" class="${t.c} thin${t.a === '' ? ' hubline' : ''}" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${ds[i]}"/><path class="line" d="${ds[i]}"/>${tip(i)}${d0}${lab}</a>`;
   }).join('');
+  // Each label sits on a pill in its line's colour, so it reads as a button.
+  svg.querySelectorAll<SVGTextElement>('a text').forEach((tx) => {
+    const b = tx.getBBox(), sm = innerWidth < 700, px = sm ? 6 : 9, py = sm ? 3 : 5, r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    r.setAttribute('class', 'pill');
+    r.setAttribute('x', String(b.x - px)); r.setAttribute('y', String(b.y - py));
+    r.setAttribute('width', String(b.width + 2 * px)); r.setAttribute('height', String(b.height + 2 * py));
+    r.setAttribute('rx', String((b.height + 2 * py) / 2));
+    tx.before(r);
+  });
 }
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -457,7 +466,7 @@ function intro() {
     const len = line.getTotalLength(), dur = Math.min(1100, 350 + len * 0.6);
     for (const p of [line, side]) if (p) { p.style.strokeDasharray = `${len}`; play(p, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: dur, delay: d, easing: 'cubic-bezier(.5,0,.2,1)' }); }
     a.querySelectorAll('circle').forEach((e) => play(e, [{ transform: 'scale(0)', transformOrigin: 'center', transformBox: 'fill-box' }, { transform: 'scale(1)', transformOrigin: 'center', transformBox: 'fill-box' }], { duration: 300, delay: d - 150, easing: ease }));
-    a.querySelectorAll('text').forEach((e) => play(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: d + 150 }));
+    a.querySelectorAll('text, .pill').forEach((e) => play(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: d + 150 }));
     a.querySelectorAll('.tip').forEach((e) => play(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: d + dur - 80 }));
     svg.querySelectorAll(`.sides g:nth-of-type(${+a.dataset.i! + 1}) .tip`).forEach((e) => play(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: d + dur - 80 }));
   });

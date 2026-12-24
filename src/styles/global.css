@@ -47,7 +47,8 @@ p{margin:0 0 18px;max-width:62ch}
 .traces .line{stroke:var(--c);stroke-width:5;fill:none;stroke-linecap:butt}
 .traces a{pointer-events:auto;outline:none}
 .traces a:hover .line,.traces a:focus-visible .line{stroke-width:7}
-.traces a:hover text,.traces a:focus-visible text{text-decoration:underline}
+.traces .pill{fill:var(--c)}.traces a text{fill:var(--white)}.traces a.y text,.traces a text.ink{fill:var(--black)}
+.traces a:hover .pill,.traces a:focus-visible .pill{fill:color-mix(in srgb,var(--c) 80%,#000)}.traces a.y:hover .pill{fill:color-mix(in srgb,var(--c) 85%,#000)}
 
 .js .back{display:inline-flex;align-items:center;position:fixed;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);min-height:44px;padding:0 16px;background:var(--black);color:var(--white);font-weight:700;font-size:15px;text-decoration:none}
 .js .back[hidden]{display:none}
