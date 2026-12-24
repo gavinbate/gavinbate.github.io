@@ -1,10 +1,11 @@
 ---
 import { rockets, rocketGroups, rocketNode, pos } from '../data/site';
+import icon from '../assets/icons/rocket.svg?raw';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 // Each project: two images above one text box. Hell's Kitchen holds the engine test clip.
 ---
 <div class="region" data-at="rocketry" style="--rc:var(--red)">
- <div class="bx node" id="rk-node" data-focus style={pos(rocketNode)}><span class="disp">rocketry</span><p>Placeholder: rocketry overview goes here.</p></div>
+ <div class="bx node" id="rk-node" data-focus style={pos(rocketNode)}><i class="ico" aria-hidden="true" set:html={icon} /><span class="disp">rocketry</span><p>Placeholder: rocketry overview goes here.</p></div>
  {rocketGroups.map((g) => {
   const r = rockets.find((p) => p.id === g.id)!;
   return (
