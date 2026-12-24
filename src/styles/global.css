@@ -64,7 +64,7 @@ p{margin:0 0 18px;max-width:62ch}
 .drop{position:relative;flex:none}
 .drop-menu{position:absolute;top:calc(100% + 4px);left:-14px;display:flex;flex-direction:column;padding:6px 14px;background:var(--white);border:2px solid var(--black);min-width:180px}
 .drop-menu[hidden]{display:none}
-.nav a:not(.home)::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.nav a:not(.home):not(.map-btn)::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 .nav .home{margin-right:auto;font-size:17px}
 .nav a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 @media(max-width:700px){.js .nav{gap:14px}.nav a,.drop-btn{font-size:14px}.nav .home{margin-right:0;font-size:15px}}
@@ -120,3 +120,6 @@ p{margin:0 0 18px;max-width:62ch}
 /* lines thicken while the map is tilted (it is drawn small), and thin out as it unfolds */
 .js .traces .line,.js .traces .side{transition:stroke-width .9s}
 .js .vp.thick .traces .line,.js .vp.thick .traces .side{stroke-width:var(--tw,3)}.js .vp.thick .traces .side{transform:translate(0,var(--to,3px))}
+.nav .map-btn{justify-content:center;min-width:44px;color:var(--ink)}.nav .map-btn[aria-current]{color:var(--blue);text-decoration:none}
+/* on phones the top bar is full, so the map button sits at the bottom right */
+@media(max-width:700px){.nav .map-btn{position:fixed;right:12px;bottom:16px;width:44px;height:44px;background:var(--white);border:2px solid var(--black)}}
