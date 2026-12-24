@@ -240,6 +240,8 @@ function draw() {
     const S: Pt = [P0[0] + ((P1[0] - P0[0]) / len) * (dot + 8), P0[1] + ((P1[1] - P0[1]) / len) * (dot + 8)], gap = dot + 6;
     const at: Pt = side === 'left' ? [S[0] - gap, S[1] - gap] : side === 'bottom' ? [S[0] + gap, S[1] + gap + fs * 0.7] : [S[0] + gap, S[1] - gap];
     Object.assign(t, { dot, dp: S, size: fs, label, at, end: side === 'left' });
+    // The line starts at the dot, so no stub joins the dot to the node.
+    t.pts = [S, ...t.pts.slice(1)];
   });
 
   traces = T;
