@@ -36,7 +36,7 @@ import GraphicDesign from '../components/GraphicDesign.astro';
   <a href="#map" data-k="map" class="map-btn" aria-label="Map overview" title="Map overview"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3z M8 3v15 M16 6v15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>
  </nav>
  <Corners />
- <a class="back" id="back" href="#" hidden>← centre</a>
+ <a class="back" id="back" href="#" hidden>centre</a>
 </Base>
 
 <script>
@@ -197,12 +197,25 @@ function draw() {
 
   traces = T;
 
-  const ds = T.map((t) => curve(t.pts));
+  // Arrowheads: each line ends in a solid triangle at the box it points to. The line stops short, so the tip stays sharp.
+  const AL = 13, AW = 6.5;
+  const tips = T.map((t) => {
+    const E = t.pts[t.pts.length - 1];
+    let P = t.pts[t.pts.length - 2];
+    for (let i = t.pts.length - 2; i >= 0 && Math.hypot(E[0] - t.pts[i][0], E[1] - t.pts[i][1]) < 1; i--) P = t.pts[i - 1] ?? P;
+    return { E, a: Math.atan2(E[1] - P[1], E[0] - P[0]) };
+  });
+  const ds = T.map((t, i) => {
+    const { E, a } = tips[i], pts = t.pts.slice();
+    pts[pts.length - 1] = [E[0] - Math.cos(a) * AL * 0.7, E[1] - Math.sin(a) * AL * 0.7];
+    return curve(pts);
+  });
+  const tip = (i: number, dy = 0) => `<polygon class="tip" points="0,0 ${-AL},${-AW} ${-AL},${AW}" style="transform:translate(${tips[i].E[0]}px,${tips[i].E[1] + dy}px) rotate(${(tips[i].a * 180) / Math.PI}deg) scale(var(--ts,1))"/>`;
   // Depth: each line has a darker side face, set just below it. All faces sit in one layer under all lines.
-  svg.innerHTML = `<g class="sides">${T.map((t, i) => `<path class="side ${t.c}" d="${ds[i]}" transform="translate(0 3)"/>`).join('')}</g>` + T.map((t, i) => {
+  svg.innerHTML = `<g class="sides">${T.map((t, i) => `<path class="side ${t.c}" d="${ds[i]}" transform="translate(0 3)"/>`).join('')}${T.map((t, i) => `<g class="side ${t.c}">${tip(i, 3)}</g>`).join('')}</g>` + T.map((t, i) => {
     const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}${t.size ? ` font-size="${t.size}"` : ''}${t.ink ? ' class="ink"' : ''}>${t.label}</text>` : '';
     const d0 = t.dot ? `<circle cx="${t.pts[0][0]}" cy="${t.pts[0][1]}" r="${t.dot}"/>` : '';
-    return `<a href="#${t.b}" class="${t.c} thin" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${ds[i]}"/><path class="line" d="${ds[i]}"/>${d0}${lab}</a>`;
+    return `<a href="#${t.b}" class="${t.c} thin" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${ds[i]}"/><path class="line" d="${ds[i]}"/>${tip(i)}${d0}${lab}</a>`;
   }).join('');
 }
 
@@ -228,7 +241,7 @@ function tiltMatrix(): string {
   const m = W < 700 ? 12 : 40, k = Math.min((W - 2 * m) / (xr - xl), (H - 2 * m) / (yb - yt));
   const tx = (W - k * (xr - xl)) / 2 - k * xl, ty = N + (H - k * (yb - yt)) / 2 - k * yt;
   // Lines keep about 3px on screen at this scale.
-  vp.style.setProperty('--tw', String(Math.max(3, 3 / k))); vp.style.setProperty('--to', `${Math.max(3, 3 / k)}px`);
+  vp.style.setProperty('--tw', String(Math.max(3, 3 / k))); vp.style.setProperty('--ts', String(Math.max(1, 1 / k))); vp.style.setProperty('--to', `${Math.max(3, 3 / k)}px`);
   return `matrix(${0.866 * k},${0.5 * k},${-0.866 * k},${0.5 * k},${tx},${ty})`;
 }
 const SPEED = 'transform .9s cubic-bezier(.6,0,.25,1)';
