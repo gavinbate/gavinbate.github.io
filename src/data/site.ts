@@ -3,7 +3,7 @@
 export const rockets = [
   {
     id: 'hydra',
-    name: 'Launch Canada 2025: Hydra',
+    name: 'Clustered hybrid rocket "Hydra Mini"',
     figure: '1652 m',
     text: [
       'Launched and recovered near Timmins, ON, on 19 August 2025. HYDRA is described as the first clustered hybrid rocket launched from Canadian soil.',
@@ -12,7 +12,7 @@ export const rockets = [
   },
   {
     id: 'hells-kitchen',
-    name: "Hell's Kitchen: 25 kN test stand",
+    name: 'Engine test stand "Hell\'s Kitchen"',
     figure: '25 kN',
     text: [
       'Thrust structure for a horizontal hybrid and liquid engine test stand, built for the Ground Support Equipment subteam.',
@@ -21,12 +21,18 @@ export const rockets = [
   },
   {
     id: 'heartbreak',
-    name: 'Heartbreak',
+    name: 'Educational rocket "Heartbreak"',
     figure: 'G80T',
     text: [
       "Gavin's first custom medium-power rocket, on an Aerotech G80T motor. Simulation put it near Mach 0.5.",
       'He designed the nosecone and fins in SOLIDWORKS and 3D printed them. It flew in Southern Washington with the UBCO rocketry team.',
     ],
+  },
+  {
+    id: 'mainsail',
+    name: 'Liquid rocket engine "Mainsail"',
+    figure: 'LRE',
+    text: ['Placeholder: Mainsail project details go here.'],
   },
 ];
 
@@ -38,6 +44,8 @@ export const graphics = ['gd-1', 'gd-2', 'gd-3', 'gd-4', 'gd-5', 'gd-6'];
 // x, y: top-left corner; w, h: size. kind: 'img' (image place), 'text' (text box), 'fig' (big figure), 'clip' (engine video).
 export type Bx = { x: number; y: number; w: number; h: number; kind: 'img' | 'text' | 'fig' | 'clip' };
 
+// Space systems: its one project, LSS_LAB.
+export const spaceProject = 'LSS_LAB';
 // Space systems: four images around one text box. The line enters under the text box.
 export const spaceBoxes: Bx[] = [
   { x: 503, y: 195, w: 83, h: 55, kind: 'img' },
@@ -52,6 +60,7 @@ export const rocketGroups: { id: string; x: number; y: number }[] = [
   { id: 'heartbreak', x: 148, y: 380 },
   { id: 'hells-kitchen', x: 60, y: 617 },
   { id: 'hydra', x: 342, y: 698 },
+  { id: 'mainsail', x: 330, y: 362 },
 ];
 // The rocketry node: the centre line ends here and the project lines leave it.
 export const rocketNode = { x: 320, y: 500, w: 110, h: 70 };
@@ -67,10 +76,12 @@ export const roboticsArt = [
   { src: 'media/robotics/gears2.png', x: 1010, y: 726, w: 31, h: 29 },
 ];
 export const roboticsRows: { title: string; text?: string[] }[] = [
-  { title: 'Placeholder: robotics project' },
-  { title: 'Placeholder: robotics project' },
-  { title: 'Placeholder: robotics project' },
-  { title: 'Placeholder: robotics project' },
+  { title: 'FRC Robot "Stampede Breakfast"' },
+  { title: 'FTC Robot "Limiting Factor"' },
+  { title: 'FPV Hexapedal Robot' },
+  { title: 'FTC Robot "Guesswork"' },
+  { title: 'Quadrupedal Robot' },
+  { title: 'CouchBot' },
 ];
 
 // Graphic design: the pink node, and groups of one text box and four images. Add or remove groups here.
@@ -79,17 +90,17 @@ export const roboticsRows: { title: string; text?: string[] }[] = [
 export const gdNode = { x: 863, y: 226, w: 93, h: 56 };
 // Gavin's isometric drawing of a pot of design tools, to the left of the node.
 export const gdArt = [{ src: 'media/designtools.png', x: 818, y: 237, w: 30, h: 36 }];
-export const gdGroups: { id: string; x: number; y: number; from: 'top' | 'right' | 'bottom'; enter: number; boxes: Bx[] }[] = [
-  { id: 'gd-1', x: 945, y: 22, from: 'top', enter: 0, boxes: [
+export const gdGroups: { id: string; title: string; x: number; y: number; from: 'top' | 'right' | 'bottom'; enter: number; boxes: Bx[] }[] = [
+  { id: 'gd-1', title: 'UBCO Aerospace website', x: 945, y: 22, from: 'top', enter: 0, boxes: [
     { x: 0, y: 0, w: 92, h: 62, kind: 'img' }, { x: 0, y: 68, w: 53, h: 36, kind: 'text' },
     { x: 59, y: 68, w: 53, h: 36, kind: 'img' }, { x: 19, y: 112, w: 53, h: 36, kind: 'img' }, { x: 81, y: 109, w: 33, h: 23, kind: 'img' } ] },
-  { id: 'gd-2', x: 1245, y: 90, from: 'right', enter: 1, boxes: [
+  { id: 'gd-2', title: 'Dragon Lady livery', x: 1245, y: 90, from: 'right', enter: 1, boxes: [
     { x: 60, y: 0, w: 72, h: 49, kind: 'img' }, { x: 0, y: 42, w: 53, h: 36, kind: 'text' },
     { x: 60, y: 55, w: 53, h: 35, kind: 'img' }, { x: 119, y: 55, w: 54, h: 35, kind: 'img' }, { x: 0, y: 84, w: 53, h: 35, kind: 'img' } ] },
-  { id: 'gd-3', x: 1172, y: 320, from: 'right', enter: 2, boxes: [
+  { id: 'gd-3', title: 'UBCO Motorsports merchandise', x: 1172, y: 320, from: 'right', enter: 2, boxes: [
     { x: 26, y: 0, w: 53, h: 35, kind: 'img' }, { x: 86, y: 0, w: 53, h: 35, kind: 'img' }, { x: 0, y: 43, w: 53, h: 36, kind: 'text' },
     { x: 59, y: 43, w: 53, h: 35, kind: 'img' }, { x: 17, y: 85, w: 105, h: 35, kind: 'img' } ] },
-  { id: 'gd-4', x: 1330, y: 525, from: 'bottom', enter: 2, boxes: [
+  { id: 'gd-4', title: 'Misc.', x: 1330, y: 525, from: 'bottom', enter: 2, boxes: [
     { x: 26, y: 0, w: 53, h: 36, kind: 'img' }, { x: 86, y: 0, w: 53, h: 36, kind: 'img' }, { x: 0, y: 45, w: 53, h: 36, kind: 'text' },
     { x: 59, y: 45, w: 53, h: 36, kind: 'img' }, { x: 17, y: 87, w: 105, h: 35, kind: 'img' } ] },
 ];

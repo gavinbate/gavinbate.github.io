@@ -167,6 +167,9 @@ function draw() {
   T.push({ ...lane, a: 'rocketry', b: 'hells-kitchen', c: 'r', name: "hell's kitchen", pts: [[rk.l, Ty], [hkF, Ty], [hkX, hk.t - STUB], [hkX, hk.t]] });
   const hy = box($('hydra').querySelector('.fig')!), hyX = hy.l + 28 * u;
   T.push({ ...lane, a: 'rocketry', b: 'hydra', c: 'r', name: 'hydra', pts: [[hyX, rk.b], [hyX, hy.t]] });
+  // Mainsail: straight up from the node's top into the underside of its text box.
+  const msT = box($('mainsail').querySelector('[data-text]')!), msX = Math.min(rk.r - 12, msT.l + 0.6 * (msT.r - msT.l));
+  T.push({ ...lane, a: 'rocketry', b: 'mainsail', c: 'r', name: 'mainsail', pts: [[msX, rk.t], [msX, msT.b + 4]] });
 
   // About: down, then into the top of its text box.
   const ab = one('#about-text');
@@ -197,20 +200,24 @@ function draw() {
 
   traces = T;
 
-  // Arrowheads, in the style of transit signs: an open chevron with a square corner, as thick as the line.
-  const AL = 12, AW = 12;
+  // Arrowheads, in the style of transit signs: an open chevron, as thick as the line.
+  // Its arms lie on the isometric grid: each arm takes the grid direction (30°, 90°, 150°…) nearest to 45° off the line.
+  const AL = 13;
   const tips = T.map((t) => {
     const E = t.pts[t.pts.length - 1];
     let P = t.pts[t.pts.length - 2];
     for (let i = t.pts.length - 2; i >= 0 && Math.hypot(E[0] - t.pts[i][0], E[1] - t.pts[i][1]) < 1; i--) P = t.pts[i - 1] ?? P;
-    return { E, a: Math.atan2(E[1] - P[1], E[0] - P[0]) };
+    const a = Math.atan2(E[1] - P[1], E[0] - P[0]), back = a + Math.PI;
+    const snap = (v: number) => Math.PI / 6 + Math.round((v - Math.PI / 6) / (Math.PI / 3)) * (Math.PI / 3);
+    const arm = (v: number): Pt => [Math.cos(snap(v)) * AL, Math.sin(snap(v)) * AL];
+    return { E, a, arms: [arm(back - Math.PI / 4), arm(back + Math.PI / 4)] };
   });
   const ds = T.map((t, i) => {
     const { E, a } = tips[i], pts = t.pts.slice();
     pts[pts.length - 1] = [E[0] - Math.cos(a) * 3, E[1] - Math.sin(a) * 3];
     return curve(pts);
   });
-  const tip = (i: number, dy = 0) => `<polyline class="tip" points="${-AL},${-AW} 0,0 ${-AL},${AW}" style="transform:translate(${tips[i].E[0]}px,${tips[i].E[1] + dy}px) rotate(${(tips[i].a * 180) / Math.PI}deg) scale(var(--ts,1))"/>`;
+  const tip = (i: number, dy = 0) => { const { E, arms: [p, q] } = tips[i]; return `<polyline class="tip" points="${p[0]},${p[1]} 0,0 ${q[0]},${q[1]}" style="transform:translate(${E[0]}px,${E[1] + dy}px) scale(var(--ts,1))"/>`; };
   // Depth: each line has a darker side face, set just below it. All faces sit in one layer under all lines.
   svg.innerHTML = `<g class="sides">${T.map((t, i) => `<path class="side ${t.c}" d="${ds[i]}" transform="translate(0 3)"/>`).join('')}${T.map((t, i) => `<g class="side ${t.c}">${tip(i, 3)}</g>`).join('')}</g>` + T.map((t, i) => {
     const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}${t.size ? ` font-size="${t.size}"` : ''}${t.ink ? ' class="ink"' : ''}>${t.label}</text>` : '';

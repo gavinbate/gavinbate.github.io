@@ -9,7 +9,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
  {gdGroups.map((g) => (
   <div class="group" data-at={g.id} data-from={g.from}>
    {g.boxes.map((b, i) => b.kind === 'text'
-    ? <div class:list={['bx text', i === g.enter && 'enter']} style={pos({ ...b, x: g.x + b.x, y: g.y + b.y })}><h3>Placeholder</h3><p class="note">Project name and a short note.</p></div>
+    ? <div class:list={['bx text', i === g.enter && 'enter']} style={pos({ ...b, x: g.x + b.x, y: g.y + b.y })}><h3>{g.title}</h3><p class="note">Placeholder: a short note.</p></div>
     : <div class:list={['bx img', i === g.enter && 'enter']} style={pos({ ...b, x: g.x + b.x, y: g.y + b.y })}><span>image</span></div>)}
   </div>
  ))}
