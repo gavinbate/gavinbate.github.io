@@ -9,6 +9,7 @@ import Robotics from '../components/Robotics.astro';
 import GraphicDesign from '../components/GraphicDesign.astro';
 ---
 <Base>
+ <div class="para" id="para" aria-hidden="true"></div>
  <div class="vp" id="vp">
   <div class="world" id="world">
    <svg class="traces" id="traces"></svg>
@@ -42,6 +43,11 @@ import GraphicDesign from '../components/GraphicDesign.astro';
 <script>
 // One continuous canvas. Each trace joins two places. A click travels to the end farther from the view.
 const vp = document.getElementById('vp')!;
+// Depth: a faint square grid sits far behind the map. It moves at a small share of the map's speed, so it reads as a far plane.
+const para = document.getElementById('para')!;
+const PARA = 0.12;
+const moveGrid = () => { para.style.backgroundPosition = `${-vp.scrollLeft * PARA}px ${-vp.scrollTop * PARA}px`; };
+vp.addEventListener('scroll', () => requestAnimationFrame(moveGrid), { passive: true });
 const world = document.getElementById('world')!;
 const svg = document.getElementById('traces') as unknown as SVGSVGElement;
 const back = document.getElementById('back')!;

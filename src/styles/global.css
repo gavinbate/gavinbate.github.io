@@ -140,3 +140,7 @@ p{margin:0 0 18px;max-width:62ch}
 .traces .tip{fill:none;stroke:var(--c);stroke-width:4;stroke-linejoin:miter;stroke-linecap:butt}
 .traces g.side .tip{stroke:color-mix(in srgb,var(--c) 55%,#000)}
 .js .vp.thick .traces .tip{stroke-width:4}
+
+/* far grid: a faint square grid behind the map that moves slowly with it (script in pages/index.astro) */
+.para{display:none}
+.js .para{display:block;position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,0,0,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.045) 1px,transparent 1px);background-size:56px 56px}
