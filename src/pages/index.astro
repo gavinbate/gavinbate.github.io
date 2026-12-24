@@ -204,15 +204,62 @@ function draw() {
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 // Glide to the hash target, or to the centre.
+// Measure the map as it lies flat, even while it is tilted.
+function flat<T>(fn: () => T): T {
+  const prev = world.style.transform;
+  world.style.transform = 'none';
+  try { return fn(); } finally { world.style.transform = prev; }
+}
+
+// The landing view: the whole map lies on an isometric floor, fitted to the screen.
+// A trip to a place unfolds it flat; the way back to the centre folds it again.
+let tilted = false;
+function tiltMatrix(): string {
+  const W = vp.clientWidth, N = nav.offsetHeight, H = vp.clientHeight - N;
+  const bs = flat(() => [...world.querySelectorAll<HTMLElement>('.bx, #core')].map(box));
+  // Floor projection: x' = 0.866 (x - y), y' = 0.5 (x + y). Fit the corners of every box, so the map fills the screen.
+  const P = (x: number, y: number) => [0.866 * (x - y), 0.5 * (x + y)];
+  const cs = bs.flatMap((q) => [P(q.l, q.t), P(q.r, q.t), P(q.l, q.b), P(q.r, q.b)]);
+  const xl = Math.min(...cs.map((c) => c[0])), xr = Math.max(...cs.map((c) => c[0])), yt = Math.min(...cs.map((c) => c[1])), yb = Math.max(...cs.map((c) => c[1]));
+  const m = W < 700 ? 12 : 40, k = Math.min((W - 2 * m) / (xr - xl), (H - 2 * m) / (yb - yt));
+  const tx = (W - k * (xr - xl)) / 2 - k * xl, ty = N + (H - k * (yb - yt)) / 2 - k * yt;
+  return `matrix(${0.866 * k},${0.5 * k},${-0.866 * k},${0.5 * k},${tx},${ty})`;
+}
+const SPEED = 'transform .9s cubic-bezier(.6,0,.25,1)';
+function setTransform(t: string, animate: boolean, done?: () => void) {
+  world.style.transition = animate ? SPEED : 'none';
+  world.style.transform = t;
+  if (!animate) { done?.(); return; }
+  const end = (e: TransitionEvent) => { if (e.target !== world) return; world.removeEventListener('transitionend', end); world.style.transition = 'none'; done?.(); };
+  world.addEventListener('transitionend', end);
+}
+
 function go(smooth: boolean) {
   const key = location.hash.slice(1);
   const el = key ? document.querySelector<HTMLElement>(`[data-at="${CSS.escape(key)}"]`) : null;
+  const anim = smooth && !still.matches;
+  back.hidden = !el;
+  const region = el ? el.closest<HTMLElement>('.region')?.dataset.at ?? key : '';
+  nav.querySelectorAll('a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.k === region));
+  dropBtn.toggleAttribute('data-current', ['space-systems', 'rocketry', 'robotics'].includes(region));
+
+  if (!el) {
+    // Fold: from the flat view where it stands, onto the floor.
+    if (!tilted) {
+      const sl = vp.scrollLeft, st = vp.scrollTop;
+      vp.classList.add('tilted', 'thick'); vp.scrollTo(0, 0);
+      setTransform(`translate(${-sl}px,${-st}px)`, false);
+      void world.offsetWidth;
+      tilted = true;
+    }
+    setTransform(tiltMatrix(), anim && !!smooth);
+    return;
+  }
+
   // The top bar covers the top of the view, so every place is framed below it.
   const W = vp.clientWidth, N = nav.offsetHeight, H = vp.clientHeight - N;
-  let left: number, top: number;
-  if (el) {
-    // Frame the whole place when it fits. When it does not, show the end nearest the centre.
-    // A region with a focus box (the graphic design node) opens centred on it.
+  let [left, top] = flat(() => {
+    // Frame the whole place when it fits. A region with a focus box (the graphic design node) opens centred on it.
     // A region too big for the view opens on its entry: the place its centre line reaches first.
     const focus = el.querySelector<HTMLElement>('[data-focus]');
     const boxes = (q: HTMLElement) => (q.matches('.bx') ? [q] : [...q.querySelectorAll<HTMLElement>('.bx')]).map(box);
@@ -220,21 +267,28 @@ function go(smooth: boolean) {
     const entry = el.querySelector<HTMLElement>('[data-entry]');
     if (entry && Math.max(...bs.map((q) => q.r)) - Math.min(...bs.map((q) => q.l)) > W - 16) bs = boxes(entry);
     const l = Math.min(...bs.map((q) => q.l)), r = Math.max(...bs.map((q) => q.r)), t = Math.min(...bs.map((q) => q.t)), b = Math.max(...bs.map((q) => q.b));
-    left = r - l <= W - 16 ? (l + r) / 2 - W / 2 : l - (W < 700 ? 12 : 48);
-    top = b - t <= H - 48 ? (t + b) / 2 - H / 2 - N : t - 32 - N;
-  } else {
-    // The centre view frames the header, the model and the dot labels.
-    const bs = [box(core), ...[...svg.querySelectorAll('text')].map(box)].filter((q) => Math.abs(q.cy - box(core).cy) < box(core).h);
-    const l = Math.min(...bs.map((q) => q.l)), r = Math.max(...bs.map((q) => q.r)), c = box(core);
-    left = (l + r) / 2 - W / 2; top = c.cy - H / 2 - N;
-  }
-  vp.scrollTo({ left, top, behavior: smooth && !still.matches ? 'smooth' : 'auto' });
-  back.hidden = !el;
-  // Mark the region of the current place in the top bar.
-  const region = el ? el.closest<HTMLElement>('.region')?.dataset.at ?? key : '';
-  nav.querySelectorAll('a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.k === region));
-  dropBtn.toggleAttribute('data-current', ['space-systems', 'rocketry', 'robotics'].includes(region));
+    return [r - l <= W - 16 ? (l + r) / 2 - W / 2 : l - (W < 700 ? 12 : 48), b - t <= H - 48 ? (t + b) / 2 - H / 2 - N : t - 32 - N];
+  });
+  left = Math.max(0, Math.min(left, world.scrollWidth - W));
+  top = Math.max(0, Math.min(top, world.scrollHeight - vp.clientHeight));
+  if (tilted) {
+    // Unfold: the floor turns flat and slides to the place, then the view scrolls there for real.
+    tilted = false;
+    vp.classList.remove('thick');
+    setTransform(`translate(${-left}px,${-top}px)`, anim, () => {
+      world.style.transform = 'none'; vp.classList.remove('tilted'); vp.scrollTo(left, top);
+    });
+  } else vp.scrollTo({ left, top, behavior: anim ? 'smooth' : 'auto' });
 }
+
+// On the tilted floor, a click on any place travels there.
+world.addEventListener('click', (ev) => {
+  if (!tilted) return;
+  const t = ev.target as Element;
+  if (t.closest('a, #feature, .traces')) return;
+  const place = t.closest<HTMLElement>('[data-at]');
+  if (place) location.hash = place.dataset.at!;
+});
 
 // A click on a line travels to whichever end is farther from the middle of the view.
 svg.addEventListener('click', (ev) => {
@@ -245,13 +299,14 @@ svg.addEventListener('click', (ev) => {
   const vx = vp.scrollLeft + vp.clientWidth / 2, vy = vp.scrollTop + vp.clientHeight / 2;
   const s = t.pts[0], e = t.pts[t.pts.length - 1];
   const nearB = Math.hypot(e[0] - vx, e[1] - vy) < Math.hypot(s[0] - vx, s[1] - vy);
-  const to = nearB ? t.a : t.b;
+  const to = tilted || !nearB ? t.b : t.a;
   if (location.hash.slice(1) === to) go(true);
   else location.hash = to;
 });
 
-function redraw() { draw(); go(false); }
+function redraw() { flat(draw); go(false); }
 window.addEventListener('hashchange', () => go(true));
+window.addEventListener('load', redraw);
 const ro = new ResizeObserver(redraw);
 ro.observe(vp);
 </script>
