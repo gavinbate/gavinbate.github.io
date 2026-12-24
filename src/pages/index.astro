@@ -38,6 +38,8 @@ import GraphicDesign from '../components/GraphicDesign.astro';
 </Base>
 
 <script>
+import { hubAt } from '../data/site';
+const HUB_X = hubAt.x, HUB_Y = hubAt.y;
 // One continuous canvas. Each trace joins two places. A click travels to the end farther from the view.
 const vp = document.getElementById('vp')!;
 const world = document.getElementById('world')!;
@@ -194,9 +196,41 @@ function draw() {
   });
 
   traces = T;
+
+  // Background: pale lines that wander on the isometric grid and lead nowhere. Seeded, so they stay the same.
+  // They follow the grid's lattice (upright and 30° steps) and keep clear of every box and of the centre.
+  const L = 12 * u, A = L * Math.cos(Math.PI / 6), px0 = hb.cx - HUB_X * u, py0 = hb.cy - HUB_Y * u;
+  const keep = [...world.querySelectorAll<HTMLElement>('.bx')].map(box).concat([box(core)]).map((q) => ({ l: q.l - 2 * L, t: q.t - 2 * L, r: q.r + 2 * L, b: q.b + 2 * L }));
+  const hit = (x: number, y: number) => keep.some((q) => x > q.l && x < q.r && y > q.t && y < q.b);
+  const dirs: Pt[] = [[0, -L], [A, -L / 2], [A, L / 2], [0, L], [-A, L / 2], [-A, -L / 2]];
+  let seed = 7;
+  const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const SW = world.scrollWidth, SH = world.scrollHeight, deco: Pt[][] = [];
+  // A third of them start near the centre, so a few show on the landing view.
+  for (let n = 0, tries = 0; n < 64 && tries < 900; tries++) {
+    const near = n % 3 === 0, cx = near ? hb.cx + (rnd() - 0.5) * 1.6 * innerWidth : rnd() * SW, cy = near ? hb.cy + (rnd() - 0.5) * 1.6 * innerHeight : rnd() * SH;
+    const i = Math.floor((cx - px0) / A), j = Math.floor((cy - py0) / L);
+    let p: Pt = [px0 + i * A, py0 + j * L + (Math.abs(i) % 2 ? L / 2 : 0)];
+    if (hit(...p)) continue;
+    const pts: Pt[] = [p];
+    let d = Math.floor(rnd() * 6);
+    for (let s = 0; s < 12; s++) {
+      let ok = false;
+      for (let k = 0; k < 5 && !ok; k++) {
+        const dd = k === 0 && s > 0 ? (d + [1, 5, 2, 4][Math.floor(rnd() * 4)]) % 6 : Math.floor(rnd() * 6);
+        const len = 3 + Math.floor(rnd() * 9);
+        let q: Pt = p, clear = true;
+        for (let m = 0; m < len && clear; m++) { q = [q[0] + dirs[dd][0], q[1] + dirs[dd][1]]; clear = !hit(...q) && q[0] > 0 && q[1] > 0 && q[0] < SW && q[1] < SH; }
+        if (clear) { p = q; pts.push(p); d = dd; ok = true; }
+      }
+      if (!ok) break;
+    }
+    if (pts.length >= 4) { deco.push(pts); n++; }
+  }
   const ds = T.map((t) => curve(t.pts));
   // Depth: each line has a darker side face, set just below it. All faces sit in one layer under all lines.
-  svg.innerHTML = `<g class="sides">${T.map((t, i) => `<path class="side ${t.c}" d="${ds[i]}" transform="translate(0 3)"/>`).join('')}</g>` + T.map((t, i) => {
+  const dd = deco.map((pts) => curve(pts, L));
+  svg.innerHTML = `<g class="deco" aria-hidden="true">${dd.map((d) => `<path class="deco-side" d="${d}" transform="translate(0 3)"/><path class="deco-line" d="${d}"/>`).join('')}</g><g class="sides">${T.map((t, i) => `<path class="side ${t.c}" d="${ds[i]}" transform="translate(0 3)"/>`).join('')}</g>` + T.map((t, i) => {
     const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}${t.size ? ` font-size="${t.size}"` : ''}${t.ink ? ' class="ink"' : ''}>${t.label}</text>` : '';
     const d0 = t.dot ? `<circle cx="${t.pts[0][0]}" cy="${t.pts[0][1]}" r="${t.dot}"/>` : '';
     return `<a href="#${t.b}" class="${t.c} thin" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${ds[i]}"/><path class="line" d="${ds[i]}"/>${d0}${lab}</a>`;

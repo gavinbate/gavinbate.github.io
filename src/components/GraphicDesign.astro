@@ -1,10 +1,9 @@
 ---
 import { gdNode, gdGroups, pos } from '../data/site';
-import icon from '../assets/icons/pencil.svg?raw';
 // The pink node, and its groups. Groups come from src/data/site.ts.
 ---
 <div class="region" data-at="graphic-design" style="--rc:var(--pink)">
- <div class="bx node" id="gd-node" data-focus style={pos(gdNode)}><i class="ico" aria-hidden="true" set:html={icon} /><span class="disp">graphic design</span></div>
+ <div class="bx node" id="gd-node" data-focus style={pos(gdNode)}><span class="disp">graphic design</span></div>
  {gdGroups.map((g) => (
   <div class="group" data-at={g.id} data-from={g.from}>
    {g.boxes.map((b, i) => b.kind === 'text'
