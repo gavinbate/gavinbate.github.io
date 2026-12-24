@@ -271,12 +271,43 @@ function draw() {
     return `<a href="#${t.b}" class="${t.c} thin${t.a === '' ? ' hubline' : ''}" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${ds[i]}"/><path class="line" d="${ds[i]}"/>${tip(i)}${d0}${lab}</a>`;
   }).join('');
   // Each label sits on a pill in its line's colour, so it reads as a button.
+  // A pill keeps a clear gap from every line, dot, box and other pill: it steps to the nearest free spot.
+  const NSS = 'http://www.w3.org/2000/svg', sm = innerWidth < 700, px = sm ? 6 : 9, py = sm ? 3 : 5, G = sm ? 5 : 7;
+  type R = { l: number; t: number; r: number; b: number };
+  const pts: Pt[] = [];
+  svg.querySelectorAll<SVGPathElement>('a .line').forEach((ln) => {
+    const L = ln.getTotalLength();
+    for (let d = 0; d <= L; d += 4) { const q = ln.getPointAtLength(d); pts.push([q.x, q.y], [q.x, q.y + 3]); }
+  });
+  const dots = [...svg.querySelectorAll<SVGCircleElement>('a circle')].map((c) => [c.cx.baseVal.value, c.cy.baseVal.value, c.r.baseVal.value]);
+  const rects: R[] = flat(() => [...world.querySelectorAll('.bx, .logo svg, #roles, #feature, .cad-link')].map(box));
+  const placed: R[] = [];
+  const clash = (q: R) => {
+    const l = q.l - G, t = q.t - G, r = q.r + G, b = q.b + G;
+    let n = 0;
+    for (const [x, y] of pts) if (x > l && x < r && y > t && y < b) n++;
+    for (const [x, y, rr] of dots) { const dx = Math.max(l - x, 0, x - r), dy = Math.max(t - y, 0, y - b); if (dx * dx + dy * dy < rr * rr) n += 5; }
+    for (const o of [...rects, ...placed]) if (o.l < r && o.r > l && o.t < b && o.b > t) n += 5;
+    return n;
+  };
+  const steps: Pt[] = [];
+  for (let dx = -56; dx <= 56; dx += 4) for (let dy = -40; dy <= 40; dy += 4) steps.push([dx, dy]);
+  steps.sort((a, b) => Math.hypot(a[0], a[1] * 1.4) - Math.hypot(b[0], b[1] * 1.4));
   svg.querySelectorAll<SVGTextElement>('a text').forEach((tx) => {
-    const b = tx.getBBox(), sm = innerWidth < 700, px = sm ? 6 : 9, py = sm ? 3 : 5, r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    const b = tx.getBBox(), r = document.createElementNS(NSS, 'rect');
+    const base: R = { l: b.x - px, t: b.y - py, r: b.x + b.width + px, b: b.y + b.height + py };
+    let best: Pt = [0, 0], bestN = Infinity;
+    for (const [dx, dy] of steps) {
+      const n = clash({ l: base.l + dx, t: base.t + dy, r: base.r + dx, b: base.b + dy });
+      if (n < bestN) { bestN = n; best = [dx, dy]; if (!n) break; }
+    }
+    const [dx, dy] = best;
+    if (dx || dy) { tx.setAttribute('x', String(+tx.getAttribute('x')! + dx)); tx.setAttribute('y', String(+tx.getAttribute('y')! + dy)); }
+    placed.push({ l: base.l + dx, t: base.t + dy, r: base.r + dx, b: base.b + dy });
     r.setAttribute('class', 'pill');
-    r.setAttribute('x', String(b.x - px)); r.setAttribute('y', String(b.y - py));
-    r.setAttribute('width', String(b.width + 2 * px)); r.setAttribute('height', String(b.height + 2 * py));
-    r.setAttribute('rx', String((b.height + 2 * py) / 2));
+    r.setAttribute('x', String(base.l + dx)); r.setAttribute('y', String(base.t + dy));
+    r.setAttribute('width', String(base.r - base.l)); r.setAttribute('height', String(base.b - base.t));
+    r.setAttribute('rx', String((base.b - base.t) / 2));
     tx.before(r);
   });
 }
