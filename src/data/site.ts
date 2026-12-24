@@ -63,8 +63,8 @@ export const aboutBoxes: Bx[] = [{ x: 560, y: 608, w: 108, h: 55, kind: 'text' }
 export const roboticsAt = { x: 856, y: 690 };
 // Gavin's isometric gear drawings: a row across the top of the area, and a cluster at the side.
 export const roboticsArt = [
-  { src: 'media/robotics/gears.png', x: 872, y: 612, w: 150, h: 67 },
-  { src: 'media/robotics/gears2.png', x: 1010, y: 712, w: 62, h: 58 },
+  { src: 'media/robotics/gears.png', x: 872, y: 645, w: 75, h: 34 },
+  { src: 'media/robotics/gears2.png', x: 1010, y: 726, w: 31, h: 29 },
 ];
 export const roboticsRows: { title: string; text?: string[] }[] = [
   { title: 'Placeholder: robotics project' },
@@ -78,7 +78,7 @@ export const roboticsRows: { title: string; text?: string[] }[] = [
 // on its left side. Box positions are relative to the group's x, y.
 export const gdNode = { x: 863, y: 226, w: 93, h: 56 };
 // Gavin's isometric drawing of a pot of design tools, to the left of the node.
-export const gdArt = [{ src: 'media/designtools.png', x: 788, y: 201, w: 60, h: 72 }];
+export const gdArt = [{ src: 'media/designtools.png', x: 818, y: 237, w: 30, h: 36 }];
 export const gdGroups: { id: string; x: number; y: number; from: 'top' | 'right' | 'bottom'; enter: number; boxes: Bx[] }[] = [
   { id: 'gd-1', x: 945, y: 22, from: 'top', enter: 0, boxes: [
     { x: 0, y: 0, w: 92, h: 62, kind: 'img' }, { x: 0, y: 68, w: 53, h: 36, kind: 'text' },
