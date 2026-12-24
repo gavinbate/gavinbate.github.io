@@ -21,9 +21,14 @@ import GraphicDesign from '../components/GraphicDesign.astro';
  </div>
  <nav class="nav" id="nav" aria-label="Map">
   <a href="#" data-k="" class="home">gavin bate</a>
-  <a href="#space-systems" data-k="space-systems" style="--c:var(--blue)">space systems</a>
-  <a href="#rocketry" data-k="rocketry" style="--c:var(--red)">rocketry</a>
-  <a href="#robotics" data-k="robotics" style="--c:var(--black)">robotics</a>
+  <div class="drop" id="drop">
+   <button type="button" class="drop-btn" id="drop-btn" aria-expanded="false" aria-controls="drop-menu">engineering</button>
+   <div class="drop-menu" id="drop-menu" hidden>
+    <a href="#space-systems" data-k="space-systems" style="--c:var(--blue)">space systems</a>
+    <a href="#rocketry" data-k="rocketry" style="--c:var(--red)">rocketry</a>
+    <a href="#robotics" data-k="robotics" style="--c:var(--black)">robotics</a>
+   </div>
+  </div>
   <a href="#graphic-design" data-k="graphic-design" style="--c:var(--yellow)">graphic design</a>
   <a href="#about" data-k="about" style="--c:var(--pink)">about</a>
  </nav>
@@ -37,6 +42,13 @@ const world = document.getElementById('world')!;
 const svg = document.getElementById('traces') as unknown as SVGSVGElement;
 const back = document.getElementById('back')!;
 const nav = document.getElementById('nav')!;
+// Engineering dropdown in the top bar: space systems, rocketry and robotics.
+const dropBtn = document.getElementById('drop-btn')!, dropMenu = document.getElementById('drop-menu')!;
+function setDrop(open: boolean) { dropMenu.hidden = !open; dropBtn.setAttribute('aria-expanded', String(open)); }
+dropBtn.addEventListener('click', () => setDrop(dropMenu.hidden));
+dropMenu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setDrop(false); });
+document.addEventListener('click', (e) => { if (!(e.target as Element).closest('#drop')) setDrop(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dropMenu.hidden) { setDrop(false); dropBtn.focus(); } });
 const core = document.getElementById('core')!;
 const node = document.getElementById('gd-node')!;
 const feature = document.getElementById('feature')!;
@@ -198,6 +210,7 @@ function go(smooth: boolean) {
   // Mark the region of the current place in the top bar.
   const region = el ? el.closest('section')?.dataset.at ?? key : '';
   nav.querySelectorAll('a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.k === region));
+  dropBtn.toggleAttribute('data-current', ['space-systems', 'rocketry', 'robotics'].includes(region));
 }
 
 // A click on a line travels to whichever end is farther from the middle of the view.
