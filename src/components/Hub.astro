@@ -27,6 +27,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 // A white fill hides lines at the back, so the drawing stays clean. Where WebGL fails, the still image stays.
 import { WebGLRenderer, Scene, PerspectiveCamera, BufferGeometry, BufferAttribute, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, Group, Box3, Vector3, DynamicDrawUsage } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 const box = document.getElementById('feature')!;
 const canvas = box.querySelector<HTMLCanvasElement>('canvas.cad-3d')!;
@@ -44,12 +45,17 @@ function bytes(): Promise<ArrayBuffer> {
 async function start() {
   let renderer: WebGLRenderer;
   try { renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { return; }
-  const gltf = await new GLTFLoader().parseAsync(await bytes(), '');
+  // The model file is compressed (meshopt) with quantized positions, so it stays small.
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await bytes(), '');
   gltf.scene.updateMatrixWorld(true);
   let src: Mesh | undefined;
   gltf.scene.traverse((o) => { if (!src && o instanceof Mesh) src = o; });
-  const geo = (src!.geometry as BufferGeometry).clone().applyMatrix4(src!.matrixWorld);
-  const pos = geo.attributes.position.array as Float32Array, idx = geo.index!.array as ArrayLike<number>, nf = idx.length / 3;
+  // Unpack the quantized positions into plain floats in model space.
+  const qa = src!.geometry.attributes.position, mw = src!.matrixWorld, tmp = new Vector3();
+  const pos = new Float32Array(qa.count * 3);
+  for (let i = 0; i < qa.count; i++) { tmp.set(qa.getX(i), qa.getY(i), qa.getZ(i)).applyMatrix4(mw); pos.set([tmp.x, tmp.y, tmp.z], 3 * i); }
+  const geo = new BufferGeometry(); geo.setAttribute('position', new BufferAttribute(pos, 3)); geo.setIndex(src!.geometry.index);
+  const idx = geo.index!.array as ArrayLike<number>, nf = idx.length / 3;
 
   // Face normals and centres, then each edge with its two faces.
   const fn = new Float32Array(nf * 3), fc = new Float32Array(nf * 3);
