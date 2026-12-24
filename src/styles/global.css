@@ -119,4 +119,4 @@ p{margin:0 0 18px;max-width:62ch}
 .js .vp.tilted .bx,.js .vp.tilted .group{cursor:pointer}
 /* lines thicken while the map is tilted (it is drawn small), and thin out as it unfolds */
 .js .traces .line,.js .traces .side{transition:stroke-width .9s}
-.js .vp.thick .traces .line,.js .vp.thick .traces .side{stroke-width:12}.js .vp.thick .traces .side{transform:translate(0,9px)}.js .vp.thick .traces circle{r:20px}
+.js .vp.thick .traces .line,.js .vp.thick .traces .side{stroke-width:var(--tw,3)}.js .vp.thick .traces .side{transform:translate(0,var(--to,3px))}
