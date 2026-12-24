@@ -97,6 +97,9 @@ export const gdGroups: { id: string; title: string; label: string; x: number; y:
   { id: 'gd-2', title: 'Dragon Lady livery', label: 'dragon lady', x: 1245, y: 90, from: 'right', enter: 1, boxes: [
     { x: 60, y: 0, w: 72, h: 49, kind: 'img' }, { x: 0, y: 42, w: 53, h: 36, kind: 'text' },
     { x: 60, y: 55, w: 53, h: 35, kind: 'img' }, { x: 119, y: 55, w: 54, h: 35, kind: 'img' }, { x: 0, y: 84, w: 53, h: 35, kind: 'img' } ] },
+  { id: 'gd-5', title: 'UBCO Aerospace merchandise', label: 'aerospace merch', x: 1440, y: 225, from: 'right', enter: 2, boxes: [
+    { x: 26, y: 0, w: 53, h: 35, kind: 'img' }, { x: 86, y: 0, w: 53, h: 35, kind: 'img' }, { x: 0, y: 43, w: 53, h: 36, kind: 'text' },
+    { x: 59, y: 43, w: 53, h: 35, kind: 'img' }, { x: 17, y: 85, w: 105, h: 35, kind: 'img' } ] },
   { id: 'gd-3', title: 'UBCO Motorsports merchandise', label: 'motorsports merch', x: 1172, y: 320, from: 'right', enter: 2, boxes: [
     { x: 26, y: 0, w: 53, h: 35, kind: 'img' }, { x: 86, y: 0, w: 53, h: 35, kind: 'img' }, { x: 0, y: 43, w: 53, h: 36, kind: 'text' },
     { x: 59, y: 43, w: 53, h: 35, kind: 'img' }, { x: 17, y: 85, w: 105, h: 35, kind: 'img' } ] },
