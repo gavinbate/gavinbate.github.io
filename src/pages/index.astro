@@ -37,8 +37,6 @@ import GraphicDesign from '../components/GraphicDesign.astro';
 </Base>
 
 <script>
-import { hubAt, rocketTrunkY } from '../data/site';
-const HUB_Y = hubAt.y, TRUNK_Y = rocketTrunkY;
 // One continuous canvas. Each trace joins two places. A click travels to the end farther from the view.
 const vp = document.getElementById('vp')!;
 const world = document.getElementById('world')!;
@@ -132,7 +130,6 @@ function draw() {
   const w = hd.r - hd.l, h = hd.b - hd.t, k = w / 435, fs = Math.max(13, Math.round(20 * k)), dot = Math.max(6, 10 * k);
   // u: one sketch unit in pixels. The sketch's origin follows from where the hub's centre sits.
   const u = (document.getElementById('probe') as HTMLElement).offsetWidth / 100;
-  const oy = hb.cy - HUB_Y * u;
   const one = (sel: string) => box(document.querySelector(sel)!);
 
   // Centre: a dot for each region, placed on the header artwork as in Gavin's mock-up.
@@ -155,18 +152,18 @@ function draw() {
   const nd = box(node);
   T.push({ ...spoke, b: 'graphic-design', c: 'y', ink: true, name: 'graphic design', label: 'graphic design', end: true, at: at(Dg, -22, 7), pts: vRoute(Dg, [nd.l + 30, nd.b], run0) });
 
-  // Rocketry: a short run west, a slant down to the trunk, and the trunk west to Hell's Kitchen.
-  // Heartbreak branches up off the trunk; Hydra drops off it.
-  const Ty = oy + TRUNK_Y * u, J: Pt = [Dr[0] - run0 - (Ty - Dr[1]) / T30, Ty];
-  const hk = box($('hells-kitchen').querySelector('.clip')!), hkX = hk.l + 0.6 * (hk.r - hk.l);
-  const hkF = hkX + (hk.t - STUB - Ty) / T30;
+  // Rocketry: a straight run west, a slant down, then square into the right side of the rocketry node.
+  // The project lines leave the node: Heartbreak from its top, Hell's Kitchen from its left side, Hydra from its bottom.
+  const rk = one('#rk-node'), rRun = 1.5 * run0, rE: Pt = [rk.r, rk.cy];
   T.push({ ...spoke, b: 'rocketry', c: 'r', name: 'rocketry', label: 'rocketry', end: true, at: at(Dr, -14, -16),
-    pts: [Dr, [Dr[0] - run0, Dr[1]], J, [hkF, Ty], [hkX, hk.t - STUB], [hkX, hk.t]] });
-  const hbT = box($('heartbreak').querySelector('[data-text]')!), hbE: Pt = [hbT.r + 8, hbT.t + 14];
-  const hbP: Pt = [hbE[0] + STUB + (Ty - hbE[1]) / T30, Ty];
-  T.push({ ...lane, b: 'heartbreak', c: 'r', name: 'heartbreak', pts: [J, hbP, [hbE[0] + STUB, hbE[1]], hbE] });
+    pts: [Dr, [Dr[0] - rRun, Dr[1]], [Dr[0] - rRun - Math.abs(rE[1] - Dr[1]) / T30, rE[1]], rE] });
+  const hbT = box($('heartbreak').querySelector('[data-text]')!), hbE: Pt = [hbT.r + 8, hbT.t + 14], hbS: Pt = [rk.l + 20 * u, rk.t];
+  T.push({ ...lane, a: 'rocketry', b: 'heartbreak', c: 'r', name: 'heartbreak', pts: [hbS, [hbS[0], hbE[1] + (hbS[0] - hbE[0] - STUB) * T30], [hbE[0] + STUB, hbE[1]], hbE] });
+  const hk = box($('hells-kitchen').querySelector('.clip')!), hkX = hk.l + 0.6 * (hk.r - hk.l), Ty = rk.t + 0.72 * (rk.b - rk.t);
+  const hkF = hkX + (hk.t - STUB - Ty) / T30;
+  T.push({ ...lane, a: 'rocketry', b: 'hells-kitchen', c: 'r', name: "hell's kitchen", pts: [[rk.l, Ty], [hkF, Ty], [hkX, hk.t - STUB], [hkX, hk.t]] });
   const hy = box($('hydra').querySelector('.fig')!), hyX = hy.l + 28 * u;
-  T.push({ ...lane, b: 'hydra', c: 'r', name: 'hydra', pts: [J, [hyX, Ty], [hyX, hy.t]] });
+  T.push({ ...lane, a: 'rocketry', b: 'hydra', c: 'r', name: 'hydra', pts: [[hyX, rk.b], [hyX, hy.t]] });
 
   // About: down, then into the top of its text box.
   const ab = one('#about-text');
@@ -174,7 +171,7 @@ function draw() {
 
   // Robotics: down, a slant right, then down the left side of the rows.
   const rb = one('#robotics-rows');
-  T.push({ ...spoke, b: 'robotics', c: 'k', name: 'robotics', label: 'robotics', at: at(Dk, 13, 36), pts: vRoute(Dk, [rb.l - 16 * u, rb.b - 0.4 * (rb.b - rb.t) / Math.max(1, rb.n)], run0) });
+  T.push({ ...spoke, b: 'robotics', c: 'k', name: 'robotics', label: 'robotics', at: at(Dk, 13, 36), pts: vRoute(Dk, [rb.l - 16 * u, rb.b - 0.4 * (rb.b - rb.t) / Math.max(1, rb.n)], 1.5 * run0) });
 
   // Graphic design groups: each line leaves the node and meets its group's entry box on the left side, square on.
   const groups = [...document.querySelectorAll<HTMLElement>('[data-at="graphic-design"] .group')];

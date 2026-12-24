@@ -34,8 +34,8 @@ p{margin:0 0 18px;max-width:62ch}
 .cad.live .cad-3d{opacity:1}.cad.live .cad-still{opacity:0}
 .cad .x{position:absolute;width:calc(var(--w) * .07);color:var(--blue);line-height:0}
 .cad .x svg{display:block;width:100%;height:auto}
-.cad .tl{top:0;left:0;transform:translate(-62%,-62%)}.cad .tr{top:0;right:0;transform:translate(62%,-62%)}
-.cad .bl{bottom:0;left:0;transform:translate(-62%,62%)}.cad .br{bottom:0;right:0;transform:translate(62%,62%)}
+.cad .tl{top:0;left:0;transform:translate(0,0)}.cad .tr{top:0;right:0;transform:translate(0,0)}
+.cad .bl{bottom:0;left:0;transform:translate(0,0)}.cad .br{bottom:0;right:0;transform:translate(0,0)}
 
 /* traces */
 .traces,.back{display:none}
@@ -98,6 +98,9 @@ p{margin:0 0 18px;max-width:62ch}
 .row .text p{margin:8px 0 0}
 .node{background:var(--pink);color:var(--white);display:flex;align-items:flex-end;padding:12px}
 .node .disp{font-size:calc(8.5 * var(--u))}
+.node{flex-direction:column;align-items:flex-start;justify-content:flex-end}
+.node p{font-size:13px;line-height:1.35;margin:8px 0 0;color:var(--white)}
+#rk-node{background:var(--red)}
 .cad-link{position:absolute;left:50%;bottom:0;transform:translate(-50%,120%);z-index:2;font-size:max(11px,calc(var(--w) * .034));font-weight:700;color:var(--pink);text-decoration:none;white-space:nowrap}
 .cad-link:hover{text-decoration:underline}
 .cad{cursor:pointer}

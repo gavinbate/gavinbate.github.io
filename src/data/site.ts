@@ -53,7 +53,8 @@ export const rocketGroups: { id: string; x: number; y: number }[] = [
   { id: 'hells-kitchen', x: 60, y: 617 },
   { id: 'hydra', x: 342, y: 698 },
 ];
-export const rocketTrunkY = 548;
+// The rocketry node: the centre line ends here and the project lines leave it.
+export const rocketNode = { x: 320, y: 500, w: 110, h: 70 };
 
 // About: one text box with a small image to its right.
 export const aboutBoxes: Bx[] = [{ x: 560, y: 608, w: 108, h: 55, kind: 'text' }, { x: 677, y: 608, w: 40, h: 35, kind: 'img' }];
@@ -61,13 +62,7 @@ export const aboutBoxes: Bx[] = [{ x: 560, y: 608, w: 108, h: 55, kind: 'text' }
 // Robotics: a column of rows, each an image with a short text box. Add or remove rows here.
 export const roboticsAt = { x: 856, y: 637 };
 export const roboticsRows: { title: string; text?: string[] }[] = [
-  {
-    title: 'FIRST Robotics Competition',
-    text: [
-      'Each year, high school teams get about six weeks to design, build and program an industrial-scale robot. Then they compete in a sport-style event. The rules change every year.',
-      'The nearest event is the Canadian Pacific Regional in Victoria. Teams come from North America, South America and Asia. Teams also run community events to bring more people into STEM.',
-    ],
-  },
+  { title: 'Placeholder: robotics project' },
   { title: 'Placeholder: robotics project' },
   { title: 'Placeholder: robotics project' },
   { title: 'Placeholder: robotics project' },
