@@ -66,8 +66,10 @@ section{padding:clamp(24px,5vw,72px) var(--pad);max-width:1300px;margin:0 auto}
 .js .world{position:relative;display:grid;grid-template-columns:max-content 100vw 100vw;grid-template-rows:auto minmax(100vh,auto) auto;gap:55vh 45vw;padding:40vh 40vw}
 .js .traces{display:block;position:absolute;left:0;top:0;z-index:1;pointer-events:none;overflow:visible}
 .js .cell{grid-column:var(--c);grid-row:var(--r);position:relative;overflow-x:clip}
-.js .in-n,.js .in-ne{align-self:end}.js .in-s{align-self:start}
-.js .in-e{align-self:center}.js .in-w{align-self:start;min-width:100vw;overflow:visible}.js .hub{align-self:start}
+.js .in-n,.js .in-ne{align-self:end}.js .in-s,.js .in-sw{align-self:start}
+/* about sits south-west: its section hugs the side nearest the centre */
+.js .in-sw section{margin-right:0;margin-left:auto}
+.js .in-w{align-self:start;min-width:100vw;overflow:visible}.js .hub{align-self:start}
 .js .cell section{padding-left:max(var(--pad),88px);padding-right:max(var(--pad),56px);padding-bottom:120px}
 
 .js .back{display:inline-flex;align-items:center;position:fixed;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);min-height:44px;padding:0 16px;background:var(--black);color:var(--white);font-weight:700;font-size:15px;text-decoration:none}

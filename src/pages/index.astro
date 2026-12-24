@@ -15,8 +15,8 @@ import GraphicDesign from '../components/GraphicDesign.astro';
    <div class="cell in-n" style="--c:2;--r:1"><SpaceSystems /></div>
    <div class="cell in-ne" style="--c:3;--r:1"><GraphicDesign /></div>
    <div class="cell in-w" style="--c:1;--r:2"><Rocketry /></div>
-   <div class="cell in-e" style="--c:3;--r:2"><Robotics /></div>
-   <div class="cell in-s" style="--c:2;--r:3"><About /></div>
+   <div class="cell in-s" style="--c:2;--r:3"><Robotics /></div>
+   <div class="cell in-sw" style="--c:1;--r:3"><About /></div>
   </div>
  </div>
  <nav class="nav" id="nav" aria-label="Map">
@@ -101,7 +101,8 @@ function hRoute(S: Pt, E: Pt, run0: number, first: 1 | -1): Pt[] {
 // When the slant has no room to cover the whole sideways distance, a flat run takes the rest.
 function vRoute(S: Pt, E: Pt, run0: number): Pt[] {
   const v = Math.sign(E[1] - S[1]) || 1, X = Math.abs(E[0] - S[0]), sx = Math.sign(E[0] - S[0]) || 1, D = Math.abs(E[1] - S[1]);
-  const fit = D - STUB - X * T30, yA = S[1] + v * Math.min(run0, fit >= 20 ? fit : Math.max(20, D - STUB - 40));
+  // Run straight for run0 first (out of the centre view), then slant; a flat run covers what the slant cannot.
+  const yA = S[1] + v * Math.min(run0, Math.max(20, D - STUB - 40));
   const sX = Math.min(X, Math.max(0, Math.abs(E[1] - yA) - STUB) / T30), yB = yA + v * sX * T30;
   return [S, [S[0], yA], [S[0] + sx * sX, yB], [E[0], yB], E];
 }
@@ -141,21 +142,22 @@ function draw() {
   const Ds: Pt = narrow ? [hd.l + 0.08 * w, Math.min(hd.t, cd.t) - 28] : [hd.l + 0.107 * w, hd.t + 0.11 * h];
   // Graphic design: right above "Gavin", with clear space between.
   const Dg: Pt = narrow ? [hd.l + 0.75 * w, Ds[1]] : [hd.l + 0.75 * w, hd.t + 0.29 * h - 0.3 * w];
-  const Dr: Pt = narrow ? [hc.l + 16, Math.max(rl.b, cd.b) + 34] : [inX(hd.l - 0.34 * w), hd.t + 0.626 * h];
-  const Dk: Pt = narrow ? [hc.r - 16, Dr[1] + 44] : [inX(cd.r + 0.36 * w), cd.t + 0.75 * (cd.b - cd.t)];
-  const Da: Pt = narrow ? [hd.l + 0.85 * w, Dr[1]] : [hd.l + 0.85 * w, rl.b + 0.075 * w];
-  const lab = { s: [16, 5], g: [16, 5], r: [16, 5], k: [-16, 5], a: [16, 5] } as const;
+  // Rocketry sits close to the rocket in the artwork.
+  const Dr: Pt = narrow ? [hc.l + 16, Math.max(rl.b, cd.b) + 34] : [inX(hd.l - 0.08 * w), hd.t + 0.626 * h];
+  // Bottom edge: robotics below the role text, about further left, below the rocket.
+  const Dk: Pt = narrow ? [hd.l + 0.85 * w, Dr[1]] : [hd.l + 0.85 * w, rl.b + 0.075 * w];
+  const Da: Pt = narrow ? [hd.l + 0.45 * w, Dr[1]] : [hd.l + 0.22 * w, rl.b + 0.075 * w];
+  const lab = { s: [16, 5], g: [16, 5], r: [16, 5], k: [16, 5], a: [16, 5] } as const;
   const at = (D: Pt, x: number, y: number, nx: number, ny: number): Pt => narrow ? [D[0] + nx, D[1] + ny] : [D[0] + x * k, D[1] + y * k];
   const spoke = { a: '', thin: true, dot, size: fs };
   // Rocketry: the heading sits level with the dot, so the line runs straight out to it.
   const pr: Pt[] = [Dr, [rh.r + 14, rh.cy]];
   // On a narrow screen robotics climbs in the left margin of its own region, away from the CAD block.
-  const xK = hc.r + 22, pk: Pt[] = narrow ? [Dk, [xK, Dk[1]], [xK, kh.cy], [kh.l - 14, kh.cy]] : hRoute(Dk, [kh.l - 14, kh.cy], hc.r - Dk[0], 1);
   T.push({ ...spoke, b: 'space-systems', c: 'b', name: 'space systems', label: 'space systems', end: !narrow, at: at(Ds, -22, 7, ...lab.s), pts: vRoute(Ds, [Math.min(sh.r - 24, Math.max(sh.l + 24, Ds[0])), sh.b + 10], Ds[1] - hc.t) });
   T.push({ ...spoke, b: 'graphic-design', c: 'y', ink: true, name: 'graphic design', label: 'graphic design', end: !narrow, at: at(Dg, -22, 7, ...lab.g), pts: vRoute(Dg, [nd.cx, nd.b], Dg[1] - hc.t) });
-  T.push({ ...spoke, b: 'rocketry', c: 'r', name: 'rocketry', label: 'rocketry', at: at(Dr, 36, 7, ...lab.r), pts: pr });
-  T.push({ ...spoke, b: 'robotics', c: 'k', name: 'robotics', label: 'robotics', end: true, at: at(Dk, 37, -18, ...lab.k), pts: pk });
-  T.push({ ...spoke, b: 'about', c: 'p', name: 'about', label: 'about', at: at(Da, 13, 36, ...lab.a), pts: vRoute(Da, [ah.l + 30, ah.t - 4], hc.b - Da[1]) });
+  T.push({ ...spoke, b: 'rocketry', c: 'r', name: 'rocketry', label: 'rocketry', end: !narrow, at: at(Dr, -14, -16, ...lab.r), pts: pr });
+  T.push({ ...spoke, b: 'robotics', c: 'k', name: 'robotics', label: 'robotics', at: at(Dk, 13, 36, ...lab.k), pts: vRoute(Dk, [kh.l + 30, kh.t - 4], hc.b - Dk[1] + innerHeight * 0.25) });
+  T.push({ ...spoke, b: 'about', c: 'p', name: 'about', label: 'about', at: at(Da, 13, 36, ...lab.a), pts: vRoute(Da, [ah.r - 30, ah.t - 4], hc.b - Da[1] + innerHeight * 0.25) });
 
   // Rocketry projects run west from the heading. Each line leaves the heading's underside, runs west above the row,
   // and drops square into the top of its project. The farthest project takes the leftmost, highest line, so none cross.
@@ -200,7 +202,7 @@ function go(smooth: boolean) {
     // A west region opens at its heading, the end nearest the centre. A project opens at its own left edge.
     if (el.closest('.in-w') && hd2) { const h2 = box(hd2); left = h2.r + 120 - W; top = h2.t - 24 - N; }
     else if (el.tagName === 'ARTICLE') { left = b.l - 48; top = b.t - 24 - N; }
-    else { left = cell.l; top = b.t - 24 - N; }
+    else { left = Math.max(cell.l, b.l); top = b.t - 24 - N; }
   } else {
     const c = box(el?.querySelector('[data-focus]') ?? el ?? core);
     left = c.cx - W / 2; top = c.cy - H / 2 - N;
