@@ -171,7 +171,7 @@ function draw() {
   const hk = box($('hells-kitchen').querySelector('.clip')!), hkX = hk.l + 0.6 * (hk.r - hk.l), Ty = rk.t + 0.72 * (rk.b - rk.t);
   const hkF = hkX + (hk.t - STUB - Ty) / T30;
   T.push({ ...lane, a: 'rocketry', b: 'hells-kitchen', c: 'r', name: "hell's kitchen", pts: [[rk.l, Ty], [hkF, Ty], [hkX, hk.t - STUB], [hkX, hk.t]] });
-  const hy = box($('hydra').querySelector('.fig')!), hyX = hy.l + 28 * u;
+  const hy = box($('hydra').querySelector('.bx.img')!), hyX = hy.l + 28 * u;
   T.push({ ...lane, a: 'rocketry', b: 'hydra', c: 'r', name: 'hydra', pts: [[hyX, rk.b], [hyX, hy.t]] });
   // Mainsail: straight up from the node's top into the underside of its text box.
   const msT = box($('mainsail').querySelector('[data-text]')!), msX = Math.min(rk.r - 12, msT.l + 0.6 * (msT.r - msT.l));
@@ -269,7 +269,7 @@ function tiltMatrix(): string {
   const m = W < 700 ? 12 : 40, k = Math.min((W - 2 * m) / (xr - xl), (H - 2 * m) / (yb - yt));
   const tx = (W - k * (xr - xl)) / 2 - k * xl, ty = N + (H - k * (yb - yt)) / 2 - k * yt;
   // Lines keep about 3px on screen at this scale.
-  vp.style.setProperty('--tw', String(Math.max(3, 3 / k))); vp.style.setProperty('--ts', String(Math.max(1, 1 / k))); vp.style.setProperty('--to', `${Math.max(3, 3 / k)}px`);
+  vp.style.setProperty('--tw', String(Math.max(3, 3 / k))); vp.style.setProperty('--tsk', String(Math.max(1, 1 / k))); vp.style.setProperty('--to', `${Math.max(3, 3 / k)}px`);
   return `matrix(${0.866 * k},${0.5 * k},${-0.866 * k},${0.5 * k},${tx},${ty})`;
 }
 const SPEED = 'transform .9s cubic-bezier(.6,0,.25,1)';

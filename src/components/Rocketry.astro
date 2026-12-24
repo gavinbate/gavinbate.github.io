@@ -1,7 +1,7 @@
 ---
 import { rockets, rocketGroups, rocketNode, pos } from '../data/site';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-// Each project: two images above one text box. Hell's Kitchen holds the engine test clip.
+// Each project: one image above one text box. Hell's Kitchen holds the engine test clip.
 ---
 <div class="region" data-at="rocketry" style="--rc:var(--red)">
  <div class="bx node" id="rk-node" data-focus style={pos(rocketNode)}><span class="disp">rocketry</span><p>Placeholder: rocketry overview goes here.</p></div>
@@ -9,10 +9,9 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   const r = rockets.find((p) => p.id === g.id)!;
   return (
    <article class="group" data-at={g.id}>
-    <div class:list={['bx fig', g.id === 'hydra' ? 'red' : 'quiet']} style={pos({ x: g.x, y: g.y, w: 54, h: 35 })}><span class="disp">{r.figure}</span></div>
     {g.id === 'hells-kitchen'
-     ? <video class="bx clip" style={pos({ x: g.x + 68, y: g.y, w: 70, h: 35 })} src={`${base}media/engine-test.mp4`} poster={`${base}media/engine-test.jpg`} muted loop playsinline autoplay preload="metadata" aria-label="Engine test fire on the Hell's Kitchen stand"></video>
-     : <div class="bx img" style={pos({ x: g.x + 68, y: g.y, w: 70, h: 35 })}><span>image</span></div>}
+     ? <video class="bx clip" style={pos({ x: g.x + 22, y: g.y, w: 70, h: 35 })} src={`${base}media/engine-test.mp4`} poster={`${base}media/engine-test.jpg`} muted loop playsinline autoplay preload="metadata" aria-label="Engine test fire on the Hell's Kitchen stand"></video>
+     : <div class="bx img" style={pos({ x: g.x + 22, y: g.y, w: 70, h: 35 })}><span>image</span></div>}
     <div class="bx text" data-text style={pos({ x: g.x + 22, y: g.y + 48, w: 100 })}>
      <h3>{r.name}</h3>
      {r.text.map((t) => <p>{t}</p>)}
