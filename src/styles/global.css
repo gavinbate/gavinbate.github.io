@@ -31,13 +31,14 @@ section{padding:clamp(24px,5vw,72px) var(--pad);max-width:1300px;margin:0 auto}
 /* centre */
 .hub{min-height:100vh;display:grid;place-items:center;padding:48px var(--pad)}
 /* --w: header width. The rest of the centre scales with it, after Gavin's mock-up. */
-.core{--w:min(clamp(240px,34vw,440px),calc((100vw - 40px) / 1.5));display:flex;align-items:center;gap:calc(var(--w) * .08)}
+.core{--w:min(clamp(240px,30vw,420px),calc((100vw - 60px) / 2.3));display:flex;align-items:center;gap:calc(var(--w) * .08)}
 .id{width:var(--w)}
 .roles{margin:calc(var(--w) * -.24) 0 0 calc(var(--w) * .45);font-size:calc(var(--w) * .042);line-height:1.25;font-weight:500}
 .roles p{margin:0 0 1.2em;max-width:11em}.roles p:last-child{margin:0}
-.cad{position:relative;flex:none;width:calc(var(--w) * .41);height:calc(var(--w) * .92);background:var(--black);color:var(--white);display:grid;place-items:center;font-weight:700;font-size:calc(var(--w) * .07);letter-spacing:-.03em}
+.cad{position:relative;flex:none;width:calc(var(--w) * 1.15);height:calc(var(--w) * 1.25)}
+@media(max-width:700px){.core{flex-direction:column;align-items:center;gap:8px;--w:min(250px,calc(100vw - 40px))}.cad{width:calc(var(--w) * 1.05);height:calc(var(--w) * 1.14)}}
 .cad-still,.cad-3d{position:absolute;inset:0;width:100%;height:100%;display:block}
-.cad-still{object-fit:cover;transition:opacity .4s}
+.cad-still{object-fit:contain;transition:opacity .4s}
 .cad-3d{opacity:0;transition:opacity .4s;touch-action:pan-y;cursor:grab}
 .cad-3d:active{cursor:grabbing}
 .cad.live .cad-3d{opacity:1}.cad.live .cad-still{opacity:0}
