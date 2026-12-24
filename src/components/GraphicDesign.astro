@@ -1,8 +1,10 @@
 ---
-import { gdNode, gdGroups, pos } from '../data/site';
+import { gdNode, gdGroups, gdArt, pos } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 // The pink node, and its groups. Groups come from src/data/site.ts.
 ---
 <div class="region" data-at="graphic-design" style="--rc:var(--pink)">
+ {gdArt.map((a) => <img class="bx art" src={`${base}${a.src}`} alt="" style={pos(a)} />)}
  <div class="bx node" id="gd-node" data-focus style={pos(gdNode)}><span class="disp">graphic design</span></div>
  {gdGroups.map((g) => (
   <div class="group" data-at={g.id} data-from={g.from}>

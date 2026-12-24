@@ -77,6 +77,8 @@ export const roboticsRows: { title: string; text?: string[] }[] = [
 // from: the node edge the group's line leaves ('top', 'right' or 'bottom'). enter: the box index the line enters,
 // on its left side. Box positions are relative to the group's x, y.
 export const gdNode = { x: 863, y: 226, w: 93, h: 56 };
+// Gavin's isometric drawing of a pot of design tools, to the left of the node.
+export const gdArt = [{ src: 'media/designtools.png', x: 762, y: 170, w: 86, h: 103 }];
 export const gdGroups: { id: string; x: number; y: number; from: 'top' | 'right' | 'bottom'; enter: number; boxes: Bx[] }[] = [
   { id: 'gd-1', x: 945, y: 22, from: 'top', enter: 0, boxes: [
     { x: 0, y: 0, w: 92, h: 62, kind: 'img' }, { x: 0, y: 68, w: 53, h: 36, kind: 'text' },
