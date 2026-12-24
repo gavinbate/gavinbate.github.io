@@ -25,7 +25,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 // The test stand model as a pink line drawing that turns slowly. A sideways drag turns it by hand.
 // Lines: the model's sharp edges, plus its outline as seen from the camera (so round parts read as round).
 // A white fill hides lines at the back, so the drawing stays clean. Where WebGL fails, the still image stays.
-import { WebGLRenderer, Scene, PerspectiveCamera, BufferGeometry, BufferAttribute, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, Group, Box3, Vector3, DynamicDrawUsage } from 'three';
+import { WebGLRenderer, Scene, OrthographicCamera, BufferGeometry, BufferAttribute, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, Group, Box3, Vector3, DynamicDrawUsage } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
@@ -95,25 +95,32 @@ async function start() {
   const b = new Box3().setFromBufferAttribute(geo.attributes.position as BufferAttribute);
   let rh = 0;
   for (let i = 0; i < nv; i++) rh = Math.max(rh, Math.hypot(pos[3 * i], pos[3 * i + 2]));
-  const cam = new PerspectiveCamera(22, 1, 0.1, 100), el = (14 * Math.PI) / 180, cy = (b.min.y + b.max.y) / 2;
+  // Isometric view: no perspective, camera 35.26° above the floor, so the model matches the map's 30° lines.
+  const el = Math.atan(1 / Math.SQRT2), cy = (b.min.y + b.max.y) / 2, D = 4 * Math.max(rh, b.max.y - b.min.y);
+  // Tallest the drawing gets at any turn: a point's height on screen is its height times cos(el), plus its sweep radius times sin(el).
+  let vh = 0;
+  for (let i = 0; i < nv; i++) vh = Math.max(vh, Math.abs(pos[3 * i + 1] - cy) * Math.cos(el) + Math.hypot(pos[3 * i], pos[3 * i + 2]) * Math.sin(el));
+  const cam = new OrthographicCamera(-1, 1, 1, -1, 0.01, 2 * D);
+  cam.position.set(0, cy + D * Math.sin(el), D * Math.cos(el)); cam.lookAt(0, cy, 0);
   function fit() {
     const w = box.clientWidth, h = box.clientHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
-    cam.aspect = w / h; cam.updateProjectionMatrix();
-    const t = Math.tan((cam.fov * Math.PI) / 360), d = Math.max((rh * 1.06) / (t * cam.aspect), ((b.max.y - b.min.y) / 2) * 1.22 / t);
-    cam.position.set(0, cy + d * Math.sin(el), d * Math.cos(el)); cam.lookAt(0, cy, 0);
+    const half = Math.max(vh * 1.04, (rh * 1.04 * h) / w);
+    cam.top = half; cam.bottom = -half; cam.right = (half * w) / h; cam.left = -cam.right; cam.updateProjectionMatrix();
   }
 
   // Outline: edges between a face turned to the camera and a face turned away.
+  // With no perspective, every face looks the same way: along the camera's direction.
   const eye = new Vector3(), facing = new Uint8Array(nf), out: number[] = [];
   function outline() {
-    eye.copy(cam.position); turn.worldToLocal(eye);
-    for (let f = 0; f < nf; f++) facing[f] = fn[3 * f] * (eye.x - fc[3 * f]) + fn[3 * f + 1] * (eye.y - fc[3 * f + 1]) + fn[3 * f + 2] * (eye.z - fc[3 * f + 2]) > 0 ? 1 : 0;
+    eye.set(0, Math.sin(el), Math.cos(el)).applyAxisAngle(up, -turn.rotation.y);
+    for (let f = 0; f < nf; f++) facing[f] = fn[3 * f] * eye.x + fn[3 * f + 1] * eye.y + fn[3 * f + 2] * eye.z > 0 ? 1 : 0;
     out.length = 0;
     for (let e = 0; e < ne; e++) { const g = ef[2 * e + 1]; if (g !== -1 && facing[ef[2 * e]] !== facing[g]) out.push(e); }
     seg(out, out.length, outPos); outGeo.setDrawRange(0, out.length * 2); outGeo.attributes.position.needsUpdate = true;
   }
-  turn.rotation.y = (35 * Math.PI) / 180;
+  const up = new Vector3(0, 1, 0);
+  turn.rotation.y = Math.PI / 4;
 
   // Drag sideways to turn. A vertical swipe still moves the map (touch-action: pan-y).
   let drag: number | null = null, last = performance.now(), lastY = NaN;
