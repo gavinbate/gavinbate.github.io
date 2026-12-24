@@ -62,7 +62,7 @@ function leg(S: Pt, E: Pt, first: 1 | -1): Pt[] {
 }
 
 // Lines meet a block's side edge square on: a short flat stub at each end, isometric runs between.
-const STUB = 32;
+const STUB = 56;
 function sideLeg(S: Pt, E: Pt, first: 1 | -1, sIn = true, eIn = true): Pt[] {
   const dx = Math.sign(E[0] - S[0]) || 1;
   const S2: Pt = sIn ? [S[0] + dx * STUB, S[1]] : S, E2: Pt = eIn ? [E[0] - dx * STUB, E[1]] : E;
@@ -70,7 +70,9 @@ function sideLeg(S: Pt, E: Pt, first: 1 | -1, sIn = true, eIn = true): Pt[] {
 }
 
 // Orthogonal-free path with wide round bends, never wider than half of either run.
-function curve(pts: Pt[], r = 70): string {
+function curve(raw: Pt[], r = 70): string {
+  // Drop repeated points, so a zero-length stub never hides a corner.
+  const pts = raw.filter((p, i) => i === 0 || Math.hypot(p[0] - raw[i - 1][0], p[1] - raw[i - 1][1]) > 0.5);
   let d = `M${pts[0][0]},${pts[0][1]}`;
   for (let i = 1; i < pts.length - 1; i++) {
     const [ax, ay] = pts[i - 1], [px, py] = pts[i], [bx, by] = pts[i + 1];

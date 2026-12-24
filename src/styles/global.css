@@ -11,7 +11,9 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .fig.red{background:var(--red);color:var(--white)}.tile{background:color-mix(in srgb,var(--pink) 12%,#fff)}
 .fig.quiet{background:color-mix(in srgb,var(--red) 12%,#fff);color:var(--red)}
 
-h1.disp{font-size:clamp(48px,9vw,140px);margin:0;white-space:nowrap}
+h1.logo{margin:0;width:clamp(240px,30vw,420px)}
+h1.logo svg{display:block;width:100%;height:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 h2.disp{font-size:clamp(44px,10vw,160px);margin:0 0 clamp(36px,5vw,72px);width:fit-content}
 h3{font-size:clamp(20px,2vw,26px);line-height:1.2;margin:0 0 16px;font-weight:700}
 p{margin:0 0 18px;max-width:62ch}
@@ -52,6 +54,7 @@ section{padding:clamp(24px,5vw,72px) var(--pad);max-width:1300px;margin:0 auto}
 .js .in-n,.js .in-ne{align-self:end}
 .js .in-e,.js .in-w{align-self:center}
 .js .cell section{padding-left:max(var(--pad),88px);padding-right:max(var(--pad),56px);padding-bottom:120px}
+.js .cell section[data-at=rocketry]{padding-left:max(var(--pad),128px)}
 .js .back{display:inline-flex;align-items:center;position:fixed;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);min-height:44px;padding:0 16px;background:var(--black);color:var(--white);font-weight:700;font-size:15px;text-decoration:none}
 .js .back[hidden]{display:none}
 
@@ -75,10 +78,10 @@ section{padding:clamp(24px,5vw,72px) var(--pad);max-width:1300px;margin:0 auto}
 /* fixed frame corners */
 .corners{display:none}
 .js .corners{display:block;position:fixed;inset:0;z-index:2;pointer-events:none}
-.corner{position:absolute;width:clamp(56px,9vw,120px)}
+.corner{position:absolute;width:clamp(18px,2.2vw,26px)}
 .corner svg{display:block;width:100%;height:auto}
-.tl{top:12px;left:12px}.tr{top:12px;right:12px;transform:scaleX(-1)}.bl{bottom:12px;left:12px;transform:scaleY(-1)}.br{bottom:12px;right:12px;transform:scale(-1)}
-@media(max-width:700px){.js .cell section{padding-left:48px;padding-right:20px}.js .cell section[data-at=rocketry]{padding-left:76px}.gd-node h2.disp{font-size:34px}}
+.tl{top:20px;left:20px;color:var(--red)}.tr{top:20px;right:20px;color:var(--blue)}.bl{bottom:20px;left:20px;color:var(--yellow)}.br{bottom:20px;right:20px;color:var(--pink)}
+@media(max-width:700px){.js .cell section{padding-left:48px;padding-right:20px}.js .cell section[data-at=rocketry]{padding-left:96px}.gd-node h2.disp{font-size:34px}}
 
 /* lines with depth: a dark rail under each line */
 /* side face: a darker shade of the line's own colour, same width, set 3px lower */

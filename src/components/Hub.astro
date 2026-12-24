@@ -1,8 +1,10 @@
 ---
 // Centre of the map. Traces are drawn by the script in pages/index.astro.
+// The header artwork is src/assets/gb-header.svg. The h1 keeps the name as text for screen readers and search.
+import header from '../assets/gb-header.svg?raw';
 ---
 <div class="core" id="core">
- <h1 class="disp black">gavin bate</h1>
+ <h1 class="logo"><span class="sr">Gavin Bate</span><Fragment set:html={header} /></h1>
  <div class="feature " id="feature">
   <!-- Replace with a picture or CAD render of the main project: <img src="/hydra.png" alt="..."> -->
   <span>Placeholder: picture or CAD of the main project goes here.</span>
