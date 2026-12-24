@@ -61,7 +61,7 @@ type Pt = [number, number];
 type Box = { l: number; t: number; r: number; b: number; cx: number; cy: number; h: number; n?: number };
 // a and b: the hash keys at each end ('' is the centre).
 // thin: a centre line (no side face, a dot at its centre end). size: label font size. ink: black label.
-type Trace = { a: string; b: string; c: 'r' | 'b' | 'p' | 'y' | 'k'; name: string; label?: string; at?: Pt; end?: boolean; thin?: boolean; dot?: number; size?: number; ink?: boolean; pts: Pt[] };
+type Trace = { a: string; b: string; c: 'r' | 'b' | 'p' | 'y' | 'k'; name: string; label?: string; at?: Pt; end?: boolean; thin?: boolean; dot?: number; dp?: Pt; size?: number; ink?: boolean; pts: Pt[] };
 let traces: Trace[] = [];
 
 function box(el: Element): Box {
@@ -198,6 +198,21 @@ function draw() {
     T.push({ ...lane, a: 'graphic-design', b: g.dataset.at!, c: 'p', name: `graphic design group`, pts });
   });
 
+  // Project lines: a dot where each line leaves its node, and a label that names where it goes, as at the centre.
+  const outs: Record<string, [string, 'top' | 'left' | 'right' | 'bottom']> = {
+    heartbreak: ['heartbreak', 'top'], mainsail: ['mainsail', 'top'], 'hells-kitchen': ["hell's kitchen", 'left'], hydra: ['hydra mini', 'bottom'],
+  };
+  groups.forEach((g) => { outs[g.dataset.at!] = [g.dataset.label || '', (g.dataset.from as 'top' | 'right' | 'bottom')]; });
+  T.forEach((t) => {
+    const o = outs[t.b];
+    if (!o || t.dot) return;
+    // The dot sits just off the node's edge, so it reads against white, not against the node.
+    const [label, side] = o, P0 = t.pts[0], P1 = t.pts[1], len = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]) || 1;
+    const S: Pt = [P0[0] + ((P1[0] - P0[0]) / len) * (dot + 8), P0[1] + ((P1[1] - P0[1]) / len) * (dot + 8)], gap = dot + 6;
+    const at: Pt = side === 'left' ? [S[0] - gap, S[1] - gap] : side === 'bottom' ? [S[0] + gap, S[1] + gap + fs * 0.7] : [S[0] + gap, S[1] - gap];
+    Object.assign(t, { dot, dp: S, size: fs, label, at, end: side === 'left' });
+  });
+
   traces = T;
 
   // Arrowheads, in the style of transit signs: an open chevron, as thick as the line.
@@ -221,7 +236,7 @@ function draw() {
   // Depth: each line has a darker side face, set just below it. All faces sit in one layer under all lines.
   svg.innerHTML = `<g class="sides">${T.map((t, i) => `<path class="side ${t.c}" d="${ds[i]}" transform="translate(0 3)"/>`).join('')}${T.map((t, i) => `<g class="side ${t.c}">${tip(i, 3)}</g>`).join('')}</g>` + T.map((t, i) => {
     const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}${t.size ? ` font-size="${t.size}"` : ''}${t.ink ? ' class="ink"' : ''}>${t.label}</text>` : '';
-    const d0 = t.dot ? `<circle cx="${t.pts[0][0]}" cy="${t.pts[0][1]}" r="${t.dot}"/>` : '';
+    const D = t.dp ?? t.pts[0], d0 = t.dot ? `<circle cx="${D[0]}" cy="${D[1]}" r="${t.dot}"/>` : '';
     return `<a href="#${t.b}" class="${t.c} thin" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${ds[i]}"/><path class="line" d="${ds[i]}"/>${tip(i)}${d0}${lab}</a>`;
   }).join('');
 }

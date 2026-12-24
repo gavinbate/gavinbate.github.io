@@ -90,17 +90,17 @@ export const roboticsRows: { title: string; text?: string[] }[] = [
 export const gdNode = { x: 863, y: 226, w: 93, h: 56 };
 // Gavin's isometric drawing of a pot of design tools, to the left of the node.
 export const gdArt = [{ src: 'media/designtools.png', x: 818, y: 237, w: 30, h: 36 }];
-export const gdGroups: { id: string; title: string; x: number; y: number; from: 'top' | 'right' | 'bottom'; enter: number; boxes: Bx[] }[] = [
-  { id: 'gd-1', title: 'UBCO Aerospace website', x: 945, y: 22, from: 'top', enter: 0, boxes: [
+export const gdGroups: { id: string; title: string; label: string; x: number; y: number; from: 'top' | 'right' | 'bottom'; enter: number; boxes: Bx[] }[] = [
+  { id: 'gd-1', title: 'UBCO Aerospace website', label: 'aerospace website', x: 945, y: 22, from: 'top', enter: 0, boxes: [
     { x: 0, y: 0, w: 92, h: 62, kind: 'img' }, { x: 0, y: 68, w: 53, h: 36, kind: 'text' },
     { x: 59, y: 68, w: 53, h: 36, kind: 'img' }, { x: 19, y: 112, w: 53, h: 36, kind: 'img' }, { x: 81, y: 109, w: 33, h: 23, kind: 'img' } ] },
-  { id: 'gd-2', title: 'Dragon Lady livery', x: 1245, y: 90, from: 'right', enter: 1, boxes: [
+  { id: 'gd-2', title: 'Dragon Lady livery', label: 'dragon lady', x: 1245, y: 90, from: 'right', enter: 1, boxes: [
     { x: 60, y: 0, w: 72, h: 49, kind: 'img' }, { x: 0, y: 42, w: 53, h: 36, kind: 'text' },
     { x: 60, y: 55, w: 53, h: 35, kind: 'img' }, { x: 119, y: 55, w: 54, h: 35, kind: 'img' }, { x: 0, y: 84, w: 53, h: 35, kind: 'img' } ] },
-  { id: 'gd-3', title: 'UBCO Motorsports merchandise', x: 1172, y: 320, from: 'right', enter: 2, boxes: [
+  { id: 'gd-3', title: 'UBCO Motorsports merchandise', label: 'motorsports merch', x: 1172, y: 320, from: 'right', enter: 2, boxes: [
     { x: 26, y: 0, w: 53, h: 35, kind: 'img' }, { x: 86, y: 0, w: 53, h: 35, kind: 'img' }, { x: 0, y: 43, w: 53, h: 36, kind: 'text' },
     { x: 59, y: 43, w: 53, h: 35, kind: 'img' }, { x: 17, y: 85, w: 105, h: 35, kind: 'img' } ] },
-  { id: 'gd-4', title: 'Misc.', x: 1330, y: 525, from: 'bottom', enter: 2, boxes: [
+  { id: 'gd-4', title: 'Misc.', label: 'misc.', x: 1330, y: 525, from: 'bottom', enter: 2, boxes: [
     { x: 26, y: 0, w: 53, h: 36, kind: 'img' }, { x: 86, y: 0, w: 53, h: 36, kind: 'img' }, { x: 0, y: 45, w: 53, h: 36, kind: 'text' },
     { x: 59, y: 45, w: 53, h: 36, kind: 'img' }, { x: 17, y: 87, w: 105, h: 35, kind: 'img' } ] },
 ];
