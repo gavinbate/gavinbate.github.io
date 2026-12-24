@@ -105,3 +105,10 @@ p{margin:0 0 18px;max-width:62ch}
 .cad-link:hover{text-decoration:underline}
 .cad{cursor:pointer}
 @media(max-width:700px){.cad{width:calc(var(--w) * 1.2);height:calc(var(--w) * 1.28)}.roles{font-size:10px}.roles p{max-width:10em}}
+
+/* depth: a darker side face under each line, same width, set 3px lower */
+.traces .side{stroke:color-mix(in srgb,var(--c) 55%,#000);stroke-width:3;fill:none}
+/* depth: every image place and node casts a flat shadow along the 30° isometric axis */
+.js .bx.img,.js .bx.fig,.js .bx.clip,.js .bx.node,.js .row .img{--sh:calc(2.6 * var(--u));box-shadow:var(--sh) calc(var(--sh) * .577) 0 color-mix(in srgb,var(--rc) 28%,#fff)}
+.js .bx.node,.js .bx.fig.red,.js .bx.clip{box-shadow:var(--sh) calc(var(--sh) * .577) 0 color-mix(in srgb,var(--rc) 55%,#000)}
+.js .bx.clip{--rc:var(--red)}

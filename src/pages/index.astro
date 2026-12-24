@@ -194,7 +194,8 @@ function draw() {
 
   traces = T;
   const ds = T.map((t) => curve(t.pts));
-  svg.innerHTML = T.map((t, i) => {
+  // Depth: each line has a darker side face, set just below it. All faces sit in one layer under all lines.
+  svg.innerHTML = `<g class="sides">${T.map((t, i) => `<path class="side ${t.c}" d="${ds[i]}" transform="translate(0 3)"/>`).join('')}</g>` + T.map((t, i) => {
     const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}${t.size ? ` font-size="${t.size}"` : ''}${t.ink ? ' class="ink"' : ''}>${t.label}</text>` : '';
     const d0 = t.dot ? `<circle cx="${t.pts[0][0]}" cy="${t.pts[0][1]}" r="${t.dot}"/>` : '';
     return `<a href="#${t.b}" class="${t.c} thin" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${ds[i]}"/><path class="line" d="${ds[i]}"/>${d0}${lab}</a>`;
