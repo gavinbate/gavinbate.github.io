@@ -1,8 +1,10 @@
 ---
-import { roboticsAt, roboticsRows, pos } from '../data/site';
+import { roboticsAt, roboticsRows, roboticsArt, pos } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 // A column of rows: one image and one short text box each. Rows come from src/data/site.ts.
 ---
 <div class="region" data-at="robotics" style="--rc:var(--black)">
+ {roboticsArt.map((a) => <img class="bx art" src={`${base}${a.src}`} alt="" style={pos(a)} />)}
  <div class="bx rows" id="robotics-rows" style={pos(roboticsAt)}>
   {roboticsRows.map((r) => (
    <div class="row">

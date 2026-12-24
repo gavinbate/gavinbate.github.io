@@ -60,7 +60,12 @@ export const rocketNode = { x: 320, y: 500, w: 110, h: 70 };
 export const aboutBoxes: Bx[] = [{ x: 560, y: 608, w: 108, h: 55, kind: 'text' }, { x: 677, y: 608, w: 40, h: 35, kind: 'img' }];
 
 // Robotics: a column of rows, each an image with a short text box. Add or remove rows here.
-export const roboticsAt = { x: 856, y: 637 };
+export const roboticsAt = { x: 856, y: 690 };
+// Gavin's isometric gear drawings: a row across the top of the area, and a cluster at the side.
+export const roboticsArt = [
+  { src: 'media/robotics/gears.png', x: 872, y: 612, w: 150, h: 67 },
+  { src: 'media/robotics/gears2.png', x: 1010, y: 712, w: 62, h: 58 },
+];
 export const roboticsRows: { title: string; text?: string[] }[] = [
   { title: 'Placeholder: robotics project' },
   { title: 'Placeholder: robotics project' },

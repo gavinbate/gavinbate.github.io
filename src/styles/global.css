@@ -130,3 +130,4 @@ p{margin:0 0 18px;max-width:62ch}
 .traces .deco{pointer-events:none}
 .traces .deco-line{fill:none;stroke:#d6d6d6;stroke-width:3}
 .traces .deco-side{fill:none;stroke:#b4b4b4;stroke-width:3}
+.js .bx.art{object-fit:contain;pointer-events:none}
