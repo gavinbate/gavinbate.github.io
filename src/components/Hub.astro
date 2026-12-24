@@ -3,6 +3,7 @@
 // The header artwork is src/assets/gb-header.svg. The h1 keeps the name as text for screen readers and search.
 import header from '../assets/gb-header.svg?raw';
 import cross from '../assets/cross.svg?raw';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <div class="core" id="core">
  <div class="id">
@@ -12,9 +13,72 @@ import cross from '../assets/cross.svg?raw';
    <p>VP Operations at UBCO Aerospace</p>
   </div>
  </div>
- <div class="cad" id="feature">
-  <!-- Replace with a picture or CAD render of the main project: <img src="/hydra.png" alt="..."> -->
-  <span>cad here</span>
+ <div class="cad" id="feature" role="img" aria-label="3D model of the test stand">
+  <!-- The still shows first, and stays where 3D cannot run. Files: public/models/teststand.glb and .png -->
+  <img class="cad-still" src={`${base}models/teststand.png`} alt="" width="360" height="800" decoding="async" />
+  <canvas class="cad-3d" data-src={`${base}models/teststand.glb`} aria-hidden="true"></canvas>
   <i class="x tl" aria-hidden="true" set:html={cross} /><i class="x tr" aria-hidden="true" set:html={cross} /><i class="x bl" aria-hidden="true" set:html={cross} /><i class="x br" aria-hidden="true" set:html={cross} />
  </div>
 </div>
+
+<script>
+// The test stand model: turns slowly, and a sideways drag turns it by hand.
+// It draws only while on screen. Where WebGL fails, the still image stays.
+import { WebGLRenderer, Scene, PerspectiveCamera, AmbientLight, DirectionalLight, MeshStandardMaterial, Mesh, Group, Box3 } from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+const box = document.getElementById('feature')!;
+const canvas = box.querySelector<HTMLCanvasElement>('canvas.cad-3d')!;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// The one-file preview carries the model inline. The site fetches it.
+function bytes(): Promise<ArrayBuffer> {
+  const inline = document.getElementById('cad-data');
+  if (inline) return Promise.resolve(Uint8Array.from(atob(inline.textContent!.trim()), (c) => c.charCodeAt(0)).buffer);
+  return fetch(canvas.dataset.src!).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); });
+}
+
+async function start() {
+  let renderer: WebGLRenderer;
+  try { renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { return; }
+  const gltf = await new GLTFLoader().parseAsync(await bytes(), '');
+  const scene = new Scene(), turn = new Group(), mat = new MeshStandardMaterial({ color: 0xe9e9ec, roughness: 0.55, metalness: 0.15, flatShading: true });
+  gltf.scene.traverse((o) => { if (o instanceof Mesh) o.material = mat; });
+  turn.add(gltf.scene); scene.add(turn);
+  scene.add(new AmbientLight(0xffffff, 0.55));
+  const key = new DirectionalLight(0xffffff, 2.4); key.position.set(0.5, 0.8, 0.6); scene.add(key);
+  const fill = new DirectionalLight(0xffffff, 0.6); fill.position.set(-0.7, 0.2, -0.5); scene.add(fill);
+
+  // Fit the model's widest sweep across the block, so it never clips while it turns.
+  const b = new Box3().setFromObject(gltf.scene);
+  let rh = 0;
+  gltf.scene.traverse((o) => { if (o instanceof Mesh) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) rh = Math.max(rh, Math.hypot(p.getX(i), p.getZ(i))); } });
+  const cam = new PerspectiveCamera(22, 1, 0.1, 100), el = (14 * Math.PI) / 180, cy = (b.min.y + b.max.y) / 2;
+  function fit() {
+    const w = box.clientWidth, h = box.clientHeight;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
+    cam.aspect = w / h; cam.updateProjectionMatrix();
+    const t = Math.tan((cam.fov * Math.PI) / 360), d = Math.max((rh * 1.12) / (t * cam.aspect), ((b.max.y - b.min.y) / 2) * 1.15 / t);
+    cam.position.set(0, cy + d * Math.sin(el), d * Math.cos(el)); cam.lookAt(0, cy, 0);
+  }
+  turn.rotation.y = (35 * Math.PI) / 180;
+
+  // Drag sideways to turn. A vertical swipe still moves the map (touch-action: pan-y).
+  let drag: number | null = null, seen = true, last = performance.now();
+  canvas.addEventListener('pointerdown', (e) => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => { if (drag === null) return; turn.rotation.y += (e.clientX - drag) * 0.01; drag = e.clientX; });
+  const end = () => { drag = null; };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  new IntersectionObserver(([en]) => { seen = en.isIntersecting; }).observe(box);
+  new ResizeObserver(fit).observe(box);
+  fit();
+  renderer.setAnimationLoop((now) => {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (!seen) return;
+    if (drag === null && !calm) turn.rotation.y += dt * 0.35;
+    renderer.render(scene, cam);
+  });
+  box.classList.add('live');
+}
+start().catch(() => { /* keep the still image */ });
+</script>
