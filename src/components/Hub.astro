@@ -12,11 +12,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
    <p>mechanical engineering student at UBC Okanagan</p>
    <p>VP Operations at UBCO Aerospace</p>
   </div>
-  <!-- First 30 seconds of Gavin's engine test video, muted until a visitor turns sound on. -->
-  <figure class="clip" id="clip">
-   <video src={`${base}models/engine-test.mp4`} poster={`${base}models/engine-test.jpg`} autoplay muted loop playsinline preload="metadata" aria-label="Engine test, first 30 seconds"></video>
-   <button type="button" class="sound" aria-pressed="false">sound on</button>
-  </figure>
  </div>
  <div class="cad" id="feature" role="img" aria-label="3D model of the test stand">
   <!-- The still shows first, and stays where 3D cannot run. Files: public/models/teststand.glb and .png -->
@@ -25,15 +20,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   <i class="x tl" aria-hidden="true" set:html={cross} /><i class="x tr" aria-hidden="true" set:html={cross} /><i class="x bl" aria-hidden="true" set:html={cross} /><i class="x br" aria-hidden="true" set:html={cross} />
  </div>
 </div>
-
-<script>
-// Engine test clip: a button turns its sound on and off.
-const clip = document.querySelector<HTMLVideoElement>('#clip video')!, sound = document.querySelector<HTMLButtonElement>('#clip .sound')!;
-sound.addEventListener('click', () => {
-  clip.muted = !clip.muted; if (!clip.muted) clip.play();
-  sound.textContent = clip.muted ? 'sound on' : 'sound off'; sound.setAttribute('aria-pressed', String(!clip.muted));
-});
-</script>
 
 <script>
 // The test stand model as a pink line drawing that turns slowly. A sideways drag turns it by hand.
