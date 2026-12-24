@@ -4,7 +4,7 @@ export const rockets: { id: string; name: string; text: string[]; img?: { src: s
   {
     id: 'hydra',
     name: 'Clustered hybrid rocket "Hydra Mini"',
-    img: { src: 'media/rocketry/hydra-1.jpg', w: 42, h: 71, alt: 'Hydra Mini on the launch tower' },
+    img: { src: 'media/rocketry/hydra-1.jpg', w: 84, h: 142, alt: 'Hydra Mini on the launch tower' },
     text: [
       'Hydra Mini is the first student-built clustered hybrid rocket. At ignition, we successfully lit our central Contrail M1491 hybrid engine alongside a J642 booster, with two additional boosters air-starting moments later. This sequence led to the shearing of the launch lugs and subjected the rocket to an incredible 21.2 Gs of peak drag deceleration off the rail.',
       'I designed the avionics bay, performed a significant amount of sanding on the airframe, and assembled our launch mount from scrap about 10 minutes prior to leaving the pad.',
@@ -22,7 +22,7 @@ export const rockets: { id: string; name: string; text: string[]; img?: { src: s
   {
     id: 'heartbreak',
     name: 'Educational rocket "Heartbreak"',
-    img: { src: 'media/rocketry/heartbreak-1.jpg', w: 70, h: 53, alt: 'Heartbreak, a pink and black rocket, on a workbench' },
+    img: { src: 'media/rocketry/heartbreak-1.jpg', w: 140, h: 106, alt: 'Heartbreak, a pink and black rocket, on a workbench' },
     text: [
       'My first custom medium-power rocket. It flew an Aerotech G80T motor, and reached about Mach 0.7. The nosecone and fin assemblies were designed in Solidworks and 3D printed. I flew this rocket at an event in Southern Washington with the UBCO rocketry team.',
     ],
@@ -48,10 +48,10 @@ export type Bx = { x: number; y: number; w: number; h: number; kind: 'img' | 'te
 export const spaceProject = 'LSS_LAB';
 // Space systems: four images around one text box. The line enters under the text box.
 export const spaceBoxes: Bx[] = [
-  { x: 503, y: 195, w: 83, h: 55, kind: 'img', src: 'media/space/lss-1.jpg', alt: 'LSS_LAB simulation plots: adsorbed CO2 and H2O mass, pressure and temperature' },
-  { x: 593, y: 195, w: 48, h: 36, kind: 'img', src: 'media/space/lss-2.jpg', alt: 'LSS_LAB system diagram' },
-  { x: 593, y: 237, w: 53, h: 33, kind: 'img' },
-  { x: 515, y: 259, w: 71, h: 35, kind: 'img' },
+  { x: 420, y: 158, w: 166, h: 110, kind: 'img', src: 'media/space/lss-1.jpg', alt: 'LSS_LAB simulation plots: adsorbed CO2 and H2O mass, pressure and temperature' },
+  { x: 593, y: 196, w: 96, h: 72, kind: 'img', src: 'media/space/lss-2.jpg', alt: 'LSS_LAB system diagram' },
+  { x: 533, y: 276, w: 53, h: 33, kind: 'img' },
+  { x: 455, y: 276, w: 71, h: 35, kind: 'img' },
   { x: 593, y: 276, w: 95, h: 55, kind: 'text' },
 ];
 
@@ -73,7 +73,7 @@ export const roboticsAt = { x: 856, y: 690 };
 // Gavin's isometric gear drawings: a row across the top of the area, and a cluster at the side.
 export const roboticsArt = [
   { src: 'media/robotics/gears.png', x: 872, y: 645, w: 75, h: 34 },
-  { src: 'media/robotics/gears2.png', x: 1010, y: 726, w: 31, h: 29 },
+  { src: 'media/robotics/gears2.png', x: 1060, y: 726, w: 31, h: 29 },
 ];
 export const roboticsRows: { title: string; img?: string; text?: string[] }[] = [
   { title: 'FRC Robot "Stampede Breakfast"', img: 'media/robotics/stampede-1.jpg' },
