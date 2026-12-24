@@ -127,3 +127,12 @@ p{margin:0 0 18px;max-width:62ch}
 /* about: headshot photo and links */
 .js .bx.photo{object-fit:cover;display:block}
 .links{display:flex;gap:1.2em;flex-wrap:wrap}
+
+/* fixed frame corners: one cross per screen corner, below the nav bar. Swap src/assets/corners/corner.svg to restyle. */
+.corners{display:none}
+.js .corners{display:block;position:fixed;inset:52px 0 0;z-index:2;pointer-events:none}
+.corner{position:absolute;width:clamp(18px,2.2vw,26px)}
+.corner svg{display:block;width:100%;height:auto}
+.corner.tl{top:20px;left:20px;color:var(--red)}.corner.tr{top:20px;right:20px;color:var(--blue)}.corner.bl{bottom:20px;left:20px;color:var(--yellow)}.corner.br{bottom:20px;right:20px;color:var(--pink)}
+@media(max-width:700px){.corner.br{bottom:76px;right:24px}}
+@media(max-width:700px){.cad-link{white-space:normal;width:100%;text-align:center;line-height:1.25}}
