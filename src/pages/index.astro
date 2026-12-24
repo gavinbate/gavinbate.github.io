@@ -154,7 +154,7 @@ function draw() {
 
   // Rocketry: a straight run west, a slant down, then square into the right side of the rocketry node.
   // The project lines leave the node: Heartbreak from its top, Hell's Kitchen from its left side, Hydra from its bottom.
-  const rk = one('#rk-node'), rRun = 1.5 * run0, rE: Pt = [rk.r, rk.cy];
+  const rk = one('#rk-node'), rRun = 3 * run0, rE: Pt = [rk.r, rk.cy];
   T.push({ ...spoke, b: 'rocketry', c: 'r', name: 'rocketry', label: 'rocketry', end: true, at: at(Dr, -14, -16),
     pts: [Dr, [Dr[0] - rRun, Dr[1]], [Dr[0] - rRun - Math.abs(rE[1] - Dr[1]) / T30, rE[1]], rE] });
   const hbT = box($('heartbreak').querySelector('[data-text]')!), hbE: Pt = [hbT.r + 8, hbT.t + 14], hbS: Pt = [rk.l + 20 * u, rk.t];
