@@ -36,7 +36,7 @@ import GraphicDesign from '../components/GraphicDesign.astro';
   <a href="#map" data-k="map" class="map-btn" aria-label="Map overview" title="Map overview"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3z M8 3v15 M16 6v15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>
  </nav>
  <Corners />
- <a class="back" id="back" href="#" hidden>centre</a>
+ <a class="back" id="back" href="#" hidden>back</a>
 </Base>
 
 <script>
@@ -384,7 +384,29 @@ svg.addEventListener('click', (ev) => {
 });
 
 function redraw() { flat(draw); go(false); }
-window.addEventListener('hashchange', () => go(true));
+// The back button returns to the last place visited. With no trail (a direct link), it goes up one step:
+// a project to its node, a node or region to the centre.
+const trail: string[] = [];
+let here = location.hash.slice(1), stepping = false;
+const parent = (k: string): string => {
+  const el = k ? document.querySelector<HTMLElement>(`[data-at="${CSS.escape(k)}"]`) : null;
+  const region = el?.closest<HTMLElement>('.region')?.dataset.at;
+  return region && region !== k ? region : '';
+};
+back.addEventListener('click', (ev) => {
+  ev.preventDefault();
+  let to = trail.pop();
+  while (to !== undefined && to === here) to = trail.pop();
+  stepping = true;
+  location.hash = to ?? parent(here);
+});
+window.addEventListener('hashchange', () => {
+  const k = location.hash.slice(1);
+  if (!stepping && k !== here) trail.push(here);
+  stepping = false;
+  here = k;
+  go(true);
+});
 // Opening animation, once, on the centre view only. The logo builds piece by piece on isometric axes,
 // the name types in, then every line draws out from the centre and its dot, arrowhead and label pop in.
 // A click, a key or a scroll skips to the end. With reduced motion, the page shows at once.
