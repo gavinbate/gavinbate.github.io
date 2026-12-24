@@ -93,6 +93,36 @@ function leg(S: Pt, E: Pt, first: 1 | -1): Pt[] {
 
 // Lines meet a block's side edge square on: a short flat stub at each end, isometric runs between.
 const STUB = 56;
+
+// An isometric meander from S to E. out: the way the line leaves S; a: that first leg's length.
+// into: the way the line travels as it reaches E; b: that last leg's length. n: how many 30° slants sit between.
+// Between the slants run straight legs, flat or upright, whichever the gap needs.
+type Dir = 'up' | 'down' | 'left' | 'right';
+const step = (d: Dir, l: number): Pt => d === 'up' ? [0, -l] : d === 'down' ? [0, l] : d === 'left' ? [-l, 0] : [l, 0];
+function zig(S: Pt, out: Dir, a: number, E: Pt, into: Dir, b: number, n: number): Pt[] {
+  const o = step(out, a), i = step(into, b);
+  const A: Pt = [S[0] + o[0], S[1] + o[1]], D: Pt = [E[0] - i[0], E[1] - i[1]];
+  const dx = D[0] - A[0], dy = D[1] - A[1], sx = Math.sign(dx) || 1, sy = Math.sign(dy) || 1;
+  const pts: Pt[] = [S, A];
+  let P = A;
+  if (Math.abs(dx) * T30 <= Math.abs(dy)) {
+    // Upright runs: each slant covers dx/n across.
+    const sl = Math.abs(dx) / n, run = (Math.abs(dy) - Math.abs(dx) * T30) / Math.max(1, n - 1);
+    for (let k = 0; k < n; k++) {
+      P = [P[0] + sx * sl, P[1] + sy * sl * T30]; pts.push(P);
+      if (k < n - 1) { P = [P[0], P[1] + sy * run]; pts.push(P); }
+    }
+  } else {
+    // Flat runs: each slant covers dy/n down or up.
+    const sl = Math.abs(dy) / n, run = (Math.abs(dx) - Math.abs(dy) / T30) / Math.max(1, n - 1);
+    for (let k = 0; k < n; k++) {
+      P = [P[0] + sx * sl / T30, P[1] + sy * sl]; pts.push(P);
+      if (k < n - 1) { P = [P[0] + sx * run, P[1]]; pts.push(P); }
+    }
+  }
+  pts.push(E);
+  return pts;
+}
 function sideLeg(S: Pt, E: Pt, first: 1 | -1, sIn = true, eIn = true): Pt[] {
   const dx = Math.sign(E[0] - S[0]) || 1;
   const S2: Pt = sIn ? [S[0] + dx * STUB, S[1]] : S, E2: Pt = eIn ? [E[0] - dx * STUB, E[1]] : E;
@@ -166,16 +196,15 @@ function draw() {
   const rk = one('#rk-node'), rRun = 3 * run0, rE: Pt = [rk.r, rk.cy];
   T.push({ ...spoke, b: 'rocketry', c: 'r', name: 'rocketry', label: 'rocketry', end: true, at: at(Dr, -14, -16),
     pts: [Dr, [Dr[0] - rRun, Dr[1]], [Dr[0] - rRun - Math.abs(rE[1] - Dr[1]) / T30, rE[1]], rE] });
-  const hbT = box($('heartbreak').querySelector('[data-text]')!), hbE: Pt = [hbT.r + 8, hbT.t + 14], hbS: Pt = [rk.l + 20 * u, rk.t];
-  T.push({ ...lane, a: 'rocketry', b: 'heartbreak', c: 'r', name: 'heartbreak', pts: [hbS, [hbS[0], hbE[1] + (hbS[0] - hbE[0] - STUB) * T30], [hbE[0] + STUB, hbE[1]], hbE] });
-  const hk = box($('hells-kitchen').querySelector('.clip')!), hkX = hk.l + 0.6 * (hk.r - hk.l), Ty = rk.t + 0.72 * (rk.b - rk.t);
-  const hkF = hkX + (hk.t - STUB - Ty) / T30;
-  T.push({ ...lane, a: 'rocketry', b: 'hells-kitchen', c: 'r', name: "hell's kitchen", pts: [[rk.l, Ty], [hkF, Ty], [hkX, hk.t - STUB], [hkX, hk.t]] });
-  const hy = box($('hydra').querySelector('.bx.img')!), hyX = hy.l + 28 * u;
-  T.push({ ...lane, a: 'rocketry', b: 'hydra', c: 'r', name: 'hydra', pts: [[hyX, rk.b], [hyX, hy.t]] });
-  // Mainsail: straight up from the node's top into the underside of its text box.
-  const msT = box($('mainsail').querySelector('[data-text]')!), msX = Math.min(rk.r - 12, msT.l + 0.6 * (msT.r - msT.l));
-  T.push({ ...lane, a: 'rocketry', b: 'mainsail', c: 'r', name: 'mainsail', pts: [[msX, rk.t], [msX, msT.b + 4]] });
+  // Project lines meander on the isometric grid: a short leg out of the node, then 30° slants and straight runs, then a stub in.
+  const hbT = box($('heartbreak').querySelector('[data-text]')!);
+  T.push({ ...lane, a: 'rocketry', b: 'heartbreak', c: 'r', name: 'heartbreak', pts: zig([rk.l + 18 * u, rk.t], 'up', 28 * u, [hbT.r + 8, hbT.t + 14], 'left', STUB, 2) });
+  const msT = box($('mainsail').querySelector('[data-text]')!);
+  T.push({ ...lane, a: 'rocketry', b: 'mainsail', c: 'r', name: 'mainsail', pts: zig([rk.r - 22 * u, rk.t], 'up', 24 * u, [msT.l + 0.6 * (msT.r - msT.l), msT.b + 4], 'up', 18 * u, 3) });
+  const hk = box($('hells-kitchen').querySelector('.clip')!);
+  T.push({ ...lane, a: 'rocketry', b: 'hells-kitchen', c: 'r', name: "hell's kitchen", pts: zig([rk.l, rk.t + 0.72 * (rk.b - rk.t)], 'left', 24 * u, [hk.l + 0.6 * (hk.r - hk.l), hk.t], 'down', 18 * u, 3) });
+  const hy = box($('hydra').querySelector('.bx.img')!);
+  T.push({ ...lane, a: 'rocketry', b: 'hydra', c: 'r', name: 'hydra', pts: zig([rk.l + 40 * u, rk.b], 'down', 20 * u, [hy.cx, hy.t], 'down', 16 * u, 2) });
 
   // About: down, then into the top of its text box.
   const ab = one('#about-text');

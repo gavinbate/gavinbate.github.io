@@ -57,11 +57,11 @@ export const spaceBoxes: Bx[] = [
 
 // Rocketry: one group per project, two images above one text box. Groups hang off one trunk that runs west.
 export const rocketGroups: { id: string; x: number; y: number }[] = [
-  { id: 'heartbreak', x: 148, y: 380 },
-  { id: 'hells-kitchen', x: 60, y: 617 },
-  { id: 'hydra', x: 342, y: 698 },
-  { id: 'mainsail', x: 330, y: 362 },
-];
+  { id: 'heartbreak', x: -20, y: 330 },
+  { id: 'hells-kitchen', x: -70, y: 610 },
+  { id: 'hydra', x: 190, y: 700 },
+  { id: 'mainsail', x: 120, y: 190 },
+]
 // The rocketry node: the centre line ends here and the project lines leave it.
 export const rocketNode = { x: 320, y: 500, w: 110, h: 70 };
 
