@@ -42,16 +42,18 @@ export const graphics = ['gd-1', 'gd-2', 'gd-3', 'gd-4', 'gd-5', 'gd-6'];
 // ---- Map layout ----
 // Positions follow Gavin's sketch. Units: 1 unit = 1% of the header art's width, so the whole map scales with the centre.
 // x, y: top-left corner; w, h: size. kind: 'img' (image place), 'text' (text box), 'fig' (big figure), 'clip' (engine video).
-export type Bx = { x: number; y: number; w: number; h: number; kind: 'img' | 'text' | 'fig' | 'clip'; src?: string; alt?: string };
+// m: a phone position (up to 700px wide), where the desktop place would not fit the screen.
+export type M = { x: number; y: number; w?: number; h?: number };
+export type Bx = { x: number; y: number; w: number; h: number; kind: 'img' | 'text' | 'fig' | 'clip'; src?: string; alt?: string; m?: M };
 
 // Space systems: its one project, LSS_LAB.
 export const spaceProject = 'LSS_LAB';
 // Space systems: four images around one text box. The line enters under the text box.
 export const spaceBoxes: Bx[] = [
-  { x: 420, y: 158, w: 166, h: 110, kind: 'img', src: 'media/space/lss-1.jpg', alt: 'LSS_LAB simulation plots: adsorbed CO2 and H2O mass, pressure and temperature' },
-  { x: 593, y: 196, w: 96, h: 72, kind: 'img', src: 'media/space/lss-2.jpg', alt: 'LSS_LAB system diagram' },
-  { x: 533, y: 276, w: 53, h: 33, kind: 'img' },
-  { x: 455, y: 276, w: 71, h: 35, kind: 'img' },
+  { x: 420, y: 158, w: 166, h: 110, m: { x: 593, y: 151, w: 110, h: 72 }, kind: 'img', src: 'media/space/lss-1.jpg', alt: 'LSS_LAB simulation plots: adsorbed CO2 and H2O mass, pressure and temperature' },
+  { x: 593, y: 196, w: 96, h: 72, m: { x: 593, y: 229, w: 56, h: 42 }, kind: 'img', src: 'media/space/lss-2.jpg', alt: 'LSS_LAB system diagram' },
+  { x: 533, y: 276, w: 53, h: 33, m: { x: 655, y: 229, w: 48, h: 20 }, kind: 'img' },
+  { x: 455, y: 276, w: 71, h: 35, m: { x: 655, y: 252, w: 48, h: 19 }, kind: 'img' },
   { x: 593, y: 276, w: 95, h: 55, kind: 'text' },
 ];
 
@@ -66,7 +68,7 @@ export const rocketGroups: { id: string; x: number; y: number }[] = [
 export const rocketNode = { x: 320, y: 500, w: 110, h: 70 };
 
 // About: one text box with a small image to its right.
-export const aboutBoxes: Bx[] = [{ x: 560, y: 608, w: 108, h: 55, kind: 'text' }, { x: 677, y: 608, w: 40, h: 40, kind: 'img' }];
+export const aboutBoxes: Bx[] = [{ x: 560, y: 608, w: 108, h: 55, m: { x: 560, y: 608, w: 72 }, kind: 'text' }, { x: 677, y: 608, w: 40, h: 40, m: { x: 640, y: 608 }, kind: 'img' }];
 
 // Robotics: a column of rows, each an image with a short text box. Add or remove rows here.
 export const roboticsAt = { x: 856, y: 690 };
@@ -87,7 +89,7 @@ export const roboticsRows: { title: string; img?: string; text?: string[] }[] = 
 // Graphic design: the pink node, and groups of one text box and four images. Add or remove groups here.
 // from: the node edge the group's line leaves ('top', 'right' or 'bottom'). enter: the box index the line enters,
 // on its left side. Box positions are relative to the group's x, y.
-export const gdNode = { x: 863, y: 226, w: 93, h: 56 };
+export const gdNode = { x: 863, y: 226, w: 93, h: 56, m: { x: 880, y: 226, w: 62 } };
 // Gavin's isometric drawing of a pot of design tools, to the left of the node.
 export const gdArt = [{ src: 'media/designtools.png', x: 818, y: 237, w: 30, h: 36 }];
 export const gdGroups: { id: string; title: string; label: string; x: number; y: number; from: 'top' | 'right' | 'bottom'; enter: number; boxes: Bx[] }[] = [
@@ -111,5 +113,6 @@ export const gdGroups: { id: string; title: string; label: string; x: number; y:
 export const hubAt = { x: 758, y: 475 };
 export const mapSize = { w: 1500, h: 830 };
 
-export const pos = (b: { x: number; y: number; w?: number; h?: number }) =>
-  `--x:${b.x};--y:${b.y}` + (b.w ? `;--bw:${b.w}` : '') + (b.h ? `;--bh:${b.h}` : '');
+export const pos = (b: { x: number; y: number; w?: number; h?: number; m?: M }) =>
+  `--x:${b.x};--y:${b.y}` + (b.w ? `;--bw:${b.w}` : '') + (b.h ? `;--bh:${b.h}` : '') +
+  (b.m ? `;--mx:${b.m.x};--my:${b.m.y}` + (b.m.w ? `;--mbw:${b.m.w}` : '') + (b.m.h ? `;--mbh:${b.m.h}` : '') : '');

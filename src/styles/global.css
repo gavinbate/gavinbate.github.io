@@ -80,6 +80,7 @@ p{margin:0 0 18px;max-width:62ch}
 .js .hub{position:absolute;left:calc(var(--px) + 758 * var(--u));top:calc(var(--py) + 475 * var(--u));transform:translate(-50%,-50%)}
 .js .bx{position:absolute;margin:0;left:calc(var(--px) + var(--x) * var(--u));top:calc(var(--py) + var(--y) * var(--u));width:calc(var(--bw) * var(--u));height:calc(var(--bh) * var(--u))}
 .js .bx.text{height:auto}
+@media(max-width:700px){.js .bx{left:calc(var(--px) + var(--mx,var(--x)) * var(--u));top:calc(var(--py) + var(--my,var(--y)) * var(--u));width:calc(var(--mbw,var(--bw)) * var(--u));height:calc(var(--mbh,var(--bh)) * var(--u))}}
 .js .bx.rows{width:auto;height:auto}
 .region{--rc:var(--ink)}
 .img{background:color-mix(in srgb,var(--rc) 10%,#fff);display:flex;align-items:flex-end;padding:8px}
@@ -138,7 +139,10 @@ img.img{padding:0;object-fit:cover;display:block;background:#fff}
 .corner{position:absolute;width:clamp(18px,2.2vw,26px)}
 .corner svg{display:block;width:100%;height:auto}
 .corner.tl{top:20px;left:20px;color:var(--red)}.corner.tr{top:20px;right:20px;color:var(--blue)}.corner.bl{bottom:20px;left:20px;color:var(--yellow)}.corner.br{bottom:20px;right:20px;color:var(--pink)}
-@media(max-width:700px){.corner.br{bottom:76px;right:24px}}
+@media(max-width:700px){.corner.br{bottom:92px;right:20px}.corner.bl{bottom:92px}}
+/* Phones: a white bar along the bottom holds the back and map buttons, so they cover no content. */
+.mbar{display:none}
+@media(max-width:700px){.js .mbar{display:block;position:fixed;z-index:2;left:0;right:0;bottom:0;height:76px;background:var(--white);border-top:2px solid var(--black)}.js .vp.tilted{touch-action:none}}
 @media(max-width:700px){.cad-link{white-space:normal;width:100%;text-align:center;line-height:1.25}}
 /* arrowheads at the box end of each line; the side copy sits 3px lower in the line's darker shade */
 .traces .tip{fill:none;stroke:var(--c);stroke-width:4;stroke-linejoin:miter;stroke-linecap:butt}
