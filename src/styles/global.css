@@ -78,7 +78,7 @@ section{padding:clamp(24px,5vw,72px) var(--pad);max-width:1300px;margin:0 auto}
 .corner{position:absolute;width:clamp(56px,9vw,120px)}
 .corner svg{display:block;width:100%;height:auto}
 .tl{top:12px;left:12px}.tr{top:12px;right:12px;transform:scaleX(-1)}.bl{bottom:12px;left:12px;transform:scaleY(-1)}.br{bottom:12px;right:12px;transform:scale(-1)}
-@media(max-width:700px){.js .cell section{padding-left:48px;padding-right:20px}.gd-node h2.disp{font-size:34px}}
+@media(max-width:700px){.js .cell section{padding-left:48px;padding-right:20px}.js .cell section[data-at=rocketry]{padding-left:76px}.gd-node h2.disp{font-size:34px}}
 
 /* lines with depth: a dark rail under each line */
 /* side face: a darker shade of the line's own colour, same width, set 3px lower */

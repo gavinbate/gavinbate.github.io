@@ -61,6 +61,14 @@ function leg(S: Pt, E: Pt, first: 1 | -1): Pt[] {
   return [S, [S[0] + sx * run, S[1] + first * run * T30], E];
 }
 
+// Lines meet a block's side edge square on: a short flat stub at each end, isometric runs between.
+const STUB = 32;
+function sideLeg(S: Pt, E: Pt, first: 1 | -1, sIn = true, eIn = true): Pt[] {
+  const dx = Math.sign(E[0] - S[0]) || 1;
+  const S2: Pt = sIn ? [S[0] + dx * STUB, S[1]] : S, E2: Pt = eIn ? [E[0] - dx * STUB, E[1]] : E;
+  return [...(sIn ? [S] : []), ...leg(S2, E2, first), ...(eIn ? [E] : [])];
+}
+
 // Orthogonal-free path with wide round bends, never wider than half of either run.
 function curve(pts: Pt[], r = 70): string {
   let d = `M${pts[0][0]},${pts[0][1]}`;
@@ -85,8 +93,8 @@ function draw() {
   const n = box($('rocketry')), y1 = (c.t + n.b) / 2;
   ['hydra', 'hells-kitchen', 'heartbreak'].forEach((id, i) => {
     const a = box($(id)), sx = c.cx + (i - 1) * g, gx = n.l + 20 + i * g;
-    const ex = a.l - ($(id).classList.contains('flip') ? 12 : 0), ey = a.t + 24, y2 = y1 - Math.abs(sx - gx) * T30;
-    T.push({ a: '', b: id, c: 'r', name: id.replace(/-/g, ' '), pts: [[sx, c.t], [sx, y1], [gx, y2], [gx, ey + (ex - gx) * T30], [ex, ey]] });
+    const ex = a.l - ($(id).classList.contains('flip') ? 12 : 0), st = Math.max(0, Math.min(STUB, ex - gx)), ey = a.t + 24, y2 = y1 - Math.abs(sx - gx) * T30;
+    T.push({ a: '', b: id, c: 'r', name: id.replace(/-/g, ' '), pts: [[sx, c.t], [sx, y1], [gx, y2], [gx, ey + (ex - st - gx) * T30], [ex - st, ey], [ex, ey]] });
   });
   T[2].label = 'rocketry'; T[2].at = [c.cx + 2 * g + 6, c.t - 20];
 
@@ -94,24 +102,33 @@ function draw() {
   const ab = box(head('about')), rb = box(head('robotics'));
   const ay = Math.min(f.cy - 10, Math.max(f.t + 16, nm.b + 14 + Math.max(0, nm.r - f.r) * T30)), my = Math.max(ay + 84, f.cy + 30);
   // Each label sits on the side its line leaves from: below a line that rises, above one that falls.
-  const side = (pts: Pt[]): Pt => [pts[0][0] + 14, pts[0][1] + (pts[1][1] < pts[0][1] ? 24 : -12)];
-  const pa = leg([f.r, ay], [ab.l - 14, ab.cy], -1), pr = leg([f.r, my], [rb.l - 14, rb.cy], 1);
+  const side = (pts: Pt[]): Pt => {
+    const q = pts.find((p) => Math.abs(p[1] - pts[0][1]) > 0.5) ?? pts[1];
+    return [pts[0][0] + 14, pts[0][1] + (q[1] < pts[0][1] ? 24 : -12)];
+  };
+  const pa = sideLeg([f.r, ay], [ab.l - 14, ab.cy], -1), pr = sideLeg([f.r, my], [rb.l - 14, rb.cy], 1);
   T.push({ a: '', b: 'about', c: 'y', name: 'about', label: 'about', at: side(pa), pts: pa });
   T.push({ a: '', b: 'robotics', c: 'b', name: 'robotics', label: 'robotics', at: side(pr), pts: pr });
 
   // Graphic design: one line from the picture's left side to the node, dipping below its heading.
   const nd = box(node), wy = f.cy + 30;
-  T.push({ a: '', b: 'graphic-design', c: 'p', name: 'graphic design', label: 'graphic design', end: true, at: [f.l - 16, wy - 14], pts: leg([f.l, wy], [nd.r, nd.cy], 1) });
+  T.push({ a: '', b: 'graphic-design', c: 'p', name: 'graphic design', label: 'graphic design', end: true, at: [f.l - 16, wy - 14], pts: sideLeg([f.l, wy], [nd.r, nd.cy], 1) });
 
   // Works: one trunk leaves the middle of the node's top edge, one its bottom edge.
   // Each work branches off its trunk with a slant that meets the work's edge.
   const tiles = [...document.querySelectorAll<HTMLElement>('.tile')].map((el) => ({ el, b: box(el) }));
   tiles.forEach((t, i) => {
-    const v = t.b.cy < nd.cy ? -1 : 1, sx = nd.cx, sy = v < 0 ? nd.t : nd.b, ex = t.b.r, X = sx - ex;
-    // Meet the work low enough (or high enough, below the node) that the trunk keeps some length.
-    const lim = sy + v * (24 + X * T30);
-    const ey = v < 0 ? Math.max(t.b.t + 20, Math.min(t.b.cy, lim)) : Math.min(t.b.b - 20, Math.max(t.b.cy, lim));
-    T.push({ a: 'graphic-design', b: t.el.dataset.at!, c: 'p', name: `graphic design work ${i + 1}`, pts: [[sx, sy], [sx, ey - v * X * T30], [ex, ey]] });
+    const ex = t.b.r, sx = nd.cx, X = sx - ex;
+    // Try the trunk on the work's own side first, then the other trunk. Keep the one whose end lands on the work.
+    const pref = t.b.cy < nd.cy ? -1 : 1;
+    const plan = (v: 1 | -1) => {
+      const sy = v < 0 ? nd.t : nd.b, lim = sy + v * (24 + Math.max(0, X - STUB) * T30);
+      const ey = v < 0 ? Math.min(t.b.cy, lim) : Math.max(t.b.cy, lim);
+      return { v, sy, ey, ok: ey >= t.b.t + 12 && ey <= t.b.b - 12 };
+    };
+    const a = plan(pref), b = plan(-pref as 1 | -1), { v, sy, ey } = a.ok || !b.ok ? a : b;
+    const st = Math.min(STUB, X / 2);
+    T.push({ a: 'graphic-design', b: t.el.dataset.at!, c: 'p', name: `graphic design work ${i + 1}`, pts: [[sx, sy], [sx, ey - v * (X - st) * T30], [ex + st, ey], [ex, ey]] });
   });
 
   traces = T;
