@@ -451,6 +451,16 @@ function intro() {
   Promise.all([typed, ...all.map((x) => x.finished.catch(() => {}))]).then(finish);
 }
 window.addEventListener('load', () => { redraw(); intro(); });
+// Replay: "gavin bate" in the top bar plays the intro again when the centre view already shows.
+// This also works with reduced motion turned on, because the visitor asks for it.
+document.querySelector<HTMLAnchorElement>('.nav .home')!.addEventListener('click', (e) => {
+  if (location.hash.slice(1) || vp.classList.contains('tilted')) return;
+  e.preventDefault();
+  document.getAnimations().forEach((a) => a.cancel());
+  document.documentElement.classList.add('intro');
+  redraw();
+  intro();
+});
 const ro = new ResizeObserver(redraw);
 ro.observe(vp);
 </script>
