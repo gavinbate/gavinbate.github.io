@@ -137,5 +137,6 @@ p{margin:0 0 18px;max-width:62ch}
 @media(max-width:700px){.corner.br{bottom:76px;right:24px}}
 @media(max-width:700px){.cad-link{white-space:normal;width:100%;text-align:center;line-height:1.25}}
 /* arrowheads at the box end of each line; the side copy sits 3px lower in the line's darker shade */
-.traces .tip{fill:var(--c);stroke:none}
-.traces g.side .tip{fill:color-mix(in srgb,var(--c) 55%,#000)}
+.traces .tip{fill:none;stroke:var(--c);stroke-width:4;stroke-linejoin:miter;stroke-linecap:butt}
+.traces g.side .tip{stroke:color-mix(in srgb,var(--c) 55%,#000)}
+.js .vp.thick .traces .tip{stroke-width:4}

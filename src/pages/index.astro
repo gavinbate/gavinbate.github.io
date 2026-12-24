@@ -197,8 +197,8 @@ function draw() {
 
   traces = T;
 
-  // Arrowheads: each line ends in a solid triangle at the box it points to. The line stops short, so the tip stays sharp.
-  const AL = 13, AW = 6.5;
+  // Arrowheads, in the style of transit signs: an open chevron with a square corner, as thick as the line.
+  const AL = 12, AW = 12;
   const tips = T.map((t) => {
     const E = t.pts[t.pts.length - 1];
     let P = t.pts[t.pts.length - 2];
@@ -207,10 +207,10 @@ function draw() {
   });
   const ds = T.map((t, i) => {
     const { E, a } = tips[i], pts = t.pts.slice();
-    pts[pts.length - 1] = [E[0] - Math.cos(a) * AL * 0.7, E[1] - Math.sin(a) * AL * 0.7];
+    pts[pts.length - 1] = [E[0] - Math.cos(a) * 3, E[1] - Math.sin(a) * 3];
     return curve(pts);
   });
-  const tip = (i: number, dy = 0) => `<polygon class="tip" points="0,0 ${-AL},${-AW} ${-AL},${AW}" style="transform:translate(${tips[i].E[0]}px,${tips[i].E[1] + dy}px) rotate(${(tips[i].a * 180) / Math.PI}deg) scale(var(--ts,1))"/>`;
+  const tip = (i: number, dy = 0) => `<polyline class="tip" points="${-AL},${-AW} 0,0 ${-AL},${AW}" style="transform:translate(${tips[i].E[0]}px,${tips[i].E[1] + dy}px) rotate(${(tips[i].a * 180) / Math.PI}deg) scale(var(--ts,1))"/>`;
   // Depth: each line has a darker side face, set just below it. All faces sit in one layer under all lines.
   svg.innerHTML = `<g class="sides">${T.map((t, i) => `<path class="side ${t.c}" d="${ds[i]}" transform="translate(0 3)"/>`).join('')}${T.map((t, i) => `<g class="side ${t.c}">${tip(i, 3)}</g>`).join('')}</g>` + T.map((t, i) => {
     const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}${t.size ? ` font-size="${t.size}"` : ''}${t.ink ? ' class="ink"' : ''}>${t.label}</text>` : '';
