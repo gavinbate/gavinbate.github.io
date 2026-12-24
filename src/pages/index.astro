@@ -196,7 +196,7 @@ function draw() {
   const msT = box($('mainsail').querySelector('[data-text]')!);
   T.push({ ...lane, a: 'rocketry', b: 'mainsail', c: 'r', name: 'mainsail', pts: zig([rk.r - 22 * u, rk.t], 'up', 24 * u, [msT.l + 0.6 * (msT.r - msT.l), msT.b + 4], 'up', 18 * u, 3) });
   const hk = box($('hells-kitchen').querySelector('.clip')!);
-  T.push({ ...lane, a: 'rocketry', b: 'hells-kitchen', c: 'r', name: "hell's kitchen", pts: zig([rk.l, rk.t + 0.72 * (rk.b - rk.t)], 'left', 24 * u, [hk.l + 0.6 * (hk.r - hk.l), hk.t], 'down', 18 * u, 3) });
+  T.push({ ...lane, a: 'rocketry', b: 'hells-kitchen', c: 'r', name: "hell's kitchen", pts: zig([rk.l, rk.t + 0.72 * (rk.b - rk.t)], 'left', 24 * u, [hk.l + 0.3 * (hk.r - hk.l), hk.t - 6], 'down', 18 * u, 3) });
   const hy = box($('hydra').querySelector('.bx.img')!);
   T.push({ ...lane, a: 'rocketry', b: 'hydra', c: 'r', name: 'hydra', pts: zig([rk.l + 40 * u, rk.b], 'down', 20 * u, [hy.cx, hy.t], 'down', 16 * u, 2) });
 
