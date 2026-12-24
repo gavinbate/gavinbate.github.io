@@ -1,15 +1,18 @@
 ---
 import { rockets } from '../data/site';
+// Rocketry sits west of the centre. The heading is nearest the centre and the projects run outward (west) in a row.
 ---
-<section data-at="rocketry">
+<section class="rk" data-at="rocketry">
  <h2 class="disp red">rocketry</h2>
- {rockets.map((r, i) => (
-  <article class:list={['proj', { flip: i % 2 }]} data-at={r.id}>
-   <div class:list={['fig', i === 0 ? 'red' : 'quiet']}><span class="disp">{r.figure}</span></div>
-   <div class="copy">
-    <h3>{r.name}</h3>
-    {r.text.map((t) => <p>{t}</p>)}
-   </div>
-  </article>
- ))}
+ <div class="rk-row">
+  {rockets.map((r, i) => (
+   <article class="proj" data-at={r.id}>
+    <div class:list={['fig', i === 0 ? 'red' : 'quiet']}><span class="disp">{r.figure}</span></div>
+    <div class="copy">
+     <h3>{r.name}</h3>
+     {r.text.map((t) => <p>{t}</p>)}
+    </div>
+   </article>
+  ))}
+ </div>
 </section>

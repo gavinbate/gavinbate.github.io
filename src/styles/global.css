@@ -57,13 +57,13 @@ section{padding:clamp(24px,5vw,72px) var(--pad);max-width:1300px;margin:0 auto}
 .js body{overflow:hidden}
 .js .vp{position:fixed;inset:0;overflow:auto;scrollbar-width:none}
 .js .vp::-webkit-scrollbar{display:none}
-.js .world{position:relative;display:grid;grid-template-columns:repeat(3,100vw);grid-template-rows:auto minmax(100vh,auto) auto;padding:40vh 0}
+.js .world{position:relative;display:grid;grid-template-columns:max-content 100vw 100vw;grid-template-rows:auto minmax(100vh,auto) auto;padding:40vh 0}
 .js .traces{display:block;position:absolute;left:0;top:0;z-index:1;pointer-events:none;overflow:visible}
 .js .cell{grid-column:var(--c);grid-row:var(--r);position:relative;overflow-x:clip}
 .js .in-n,.js .in-ne{align-self:end}.js .in-s{align-self:start}
-.js .in-e,.js .in-w{align-self:center}
+.js .in-e{align-self:center}.js .in-w{align-self:start;min-width:100vw;overflow:visible}.js .hub{align-self:start}
 .js .cell section{padding-left:max(var(--pad),88px);padding-right:max(var(--pad),56px);padding-bottom:120px}
-.js .cell section[data-at=rocketry]{padding-left:max(var(--pad),128px)}
+
 .js .back{display:inline-flex;align-items:center;position:fixed;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);min-height:44px;padding:0 16px;background:var(--black);color:var(--white);font-weight:700;font-size:15px;text-decoration:none}
 .js .back[hidden]{display:none}
 
@@ -84,8 +84,17 @@ section{padding:clamp(24px,5vw,72px) var(--pad);max-width:1300px;margin:0 auto}
 @media(max-width:700px){.gdmap{flex-direction:column-reverse;align-items:stretch}}
 .js .gdmap{flex-direction:row;align-items:flex-end}.js .gd-tiles{margin-bottom:150px}
 
-@media(max-width:700px){.js .cell section{padding-left:48px;padding-right:20px}.js .cell section[data-at=rocketry]{padding-left:96px}.gd-node h2.disp{font-size:34px}}
+@media(max-width:700px){.js .cell section{padding-left:48px;padding-right:20px}.gd-node h2.disp{font-size:34px}}
 
 /* lines with depth: a dark rail under each line */
 /* side face: a darker shade of the line's own colour, same width, set 3px lower */
 .traces .side{stroke:color-mix(in srgb,var(--c) 55%,#000);stroke-width:5;fill:none}
+
+/* rocketry: heading nearest the centre, projects in a row running west */
+section.rk{max-width:none;width:max-content;margin:0 0 0 auto;display:flex;flex-direction:column;align-items:flex-end}
+.rk h2.disp{margin-bottom:clamp(72px,8vw,110px)}
+.rk-row{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:clamp(32px,5vw,72px)}
+.rk .proj{display:flex;flex-direction:column;gap:20px;width:clamp(250px,26vw,380px);margin:0}
+.rk .fig .disp{font-size:clamp(36px,5vw,80px)}
+/* the north regions sit well above the centre, so their lines leave the centre view straight */
+.js .in-n section,.js .in-ne section{padding-bottom:max(120px,40vh)}
