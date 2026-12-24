@@ -134,7 +134,8 @@ function draw() {
 
   // Centre: five thin lines run straight out from a dot each, as in Gavin's mock-up. Positions follow the header artwork.
   // Set the rocketry section's top padding so its heading lines up with the rocketry dot.
-  const rs = $('rocketry'), wantY = narrow ? Math.max(rl.b, cd.b) + 34 : hd.t + 0.626 * h;
+  // On a wide screen the heading sits lower than the dot, so the line can take a 30° slant down to it.
+  const rs = $('rocketry'), wantY = narrow ? Math.max(rl.b, cd.b) + 34 : hd.t + 0.626 * h + 0.45 * h;
   const pt0 = parseFloat(getComputedStyle(rs).paddingTop) || 0, rh0 = box(head('rocketry'));
   rs.style.paddingTop = `${Math.max(0, pt0 + wantY - rh0.cy)}px`;
   const sh = box(head('space-systems')), rh = box(head('rocketry')), kh = box(head('robotics')), ah = box(head('about')), nd = box(node);
@@ -150,14 +151,23 @@ function draw() {
   const lab = { s: [16, 5], g: [16, 5], r: [16, 5], k: [16, 5], a: [16, 5] } as const;
   const at = (D: Pt, x: number, y: number, nx: number, ny: number): Pt => narrow ? [D[0] + nx, D[1] + ny] : [D[0] + x * k, D[1] + y * k];
   const spoke = { a: '', thin: true, dot, size: fs };
-  // Rocketry: the heading sits level with the dot, so the line runs straight out to it.
-  const pr: Pt[] = [Dr, [rh.r + 14, rh.cy]];
+  // Lines run straight for a short way (30% of the old run), then take the 30° isometric slant.
+  const RUN = 0.3;
+  // Rocketry: a short straight run west, a 30° slant down, then flat into the heading.
+  const rE: Pt = [rh.r + 14, rh.cy], rr = Math.max(40, RUN * (Dr[0] - hc.l)), rdx = (rE[1] - Dr[1]) / T30;
+  const pr: Pt[] = narrow || rE[1] - Dr[1] < 20 ? [Dr, [rE[0], Dr[1]]] : [Dr, [Dr[0] - rr, Dr[1]], [Dr[0] - rr - rdx, rE[1]], rE];
   // On a narrow screen robotics climbs in the left margin of its own region, away from the CAD block.
-  T.push({ ...spoke, b: 'space-systems', c: 'b', name: 'space systems', label: 'space systems', end: !narrow, at: at(Ds, -22, 7, ...lab.s), pts: vRoute(Ds, [Math.min(sh.r - 24, Math.max(sh.l + 24, Ds[0])), sh.b + 10], Ds[1] - hc.t) });
-  T.push({ ...spoke, b: 'graphic-design', c: 'y', ink: true, name: 'graphic design', label: 'graphic design', end: !narrow, at: at(Dg, -22, 7, ...lab.g), pts: vRoute(Dg, [nd.cx, nd.b], Dg[1] - hc.t) });
+  // About: short drop, a 30° slant left inside the centre column, then down past the bottom of rocketry
+  // and flat across into its own region, so it never crosses the rocketry projects or the robotics line.
+  const aE: Pt = [ah.r - 30, ah.t - 4], aA = Da[1] + RUN * (hc.b - Da[1] + innerHeight * 0.25);
+  const aX = Math.min(Da[0] - 40, kh.l - 20), aB = aA + (Da[0] - aX) * T30;
+  const aF = Math.min(aE[1] - STUB, Math.max(aB + 80, box(rs).b + 80));
+  const pa: Pt[] = [Da, [Da[0], aA], [aX, aB], [aX, aF], [aE[0], aF], aE];
+  T.push({ ...spoke, b: 'space-systems', c: 'b', name: 'space systems', label: 'space systems', end: !narrow, at: at(Ds, -22, 7, ...lab.s), pts: vRoute(Ds, [narrow ? Math.min(sh.r - 24, Math.max(sh.l + 24, Ds[0])) : sh.l + 24, sh.b + 10], RUN * (Ds[1] - hc.t)) });
+  T.push({ ...spoke, b: 'graphic-design', c: 'y', ink: true, name: 'graphic design', label: 'graphic design', end: !narrow, at: at(Dg, -22, 7, ...lab.g), pts: vRoute(Dg, [nd.cx, nd.b], RUN * (Dg[1] - hc.t)) });
   T.push({ ...spoke, b: 'rocketry', c: 'r', name: 'rocketry', label: 'rocketry', end: !narrow, at: at(Dr, -14, -16, ...lab.r), pts: pr });
-  T.push({ ...spoke, b: 'robotics', c: 'k', name: 'robotics', label: 'robotics', at: at(Dk, 13, 36, ...lab.k), pts: vRoute(Dk, [kh.l + 30, kh.t - 4], hc.b - Dk[1] + innerHeight * 0.25) });
-  T.push({ ...spoke, b: 'about', c: 'p', name: 'about', label: 'about', at: at(Da, 13, 36, ...lab.a), pts: vRoute(Da, [ah.r - 30, ah.t - 4], hc.b - Da[1] + innerHeight * 0.25) });
+  T.push({ ...spoke, b: 'robotics', c: 'k', name: 'robotics', label: 'robotics', at: at(Dk, 13, 36, ...lab.k), pts: vRoute(Dk, [kh.l + 30, kh.t - 4], RUN * (hc.b - Dk[1] + innerHeight * 0.25)) });
+  T.push({ ...spoke, b: 'about', c: 'p', name: 'about', label: 'about', at: at(Da, 13, 36, ...lab.a), pts: pa });
 
   // Rocketry projects run west from the heading. Each line leaves the heading's underside, runs west above the row,
   // and drops square into the top of its project. The farthest project takes the leftmost, highest line, so none cross.
@@ -202,7 +212,7 @@ function go(smooth: boolean) {
     // A west region opens at its heading, the end nearest the centre. A project opens at its own left edge.
     if (el.closest('.in-w') && hd2) { const h2 = box(hd2); left = h2.r + 120 - W; top = h2.t - 24 - N; }
     else if (el.tagName === 'ARTICLE') { left = b.l - 48; top = b.t - 24 - N; }
-    else { left = Math.max(cell.l, b.l); top = b.t - 24 - N; }
+    else { left = b.l < cell.l ? b.l - 48 : Math.max(cell.l, b.l); top = b.t - 24 - N; }
   } else {
     const c = box(el?.querySelector('[data-focus]') ?? el ?? core);
     left = c.cx - W / 2; top = c.cy - H / 2 - N;

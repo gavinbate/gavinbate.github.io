@@ -15,7 +15,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
  </div>
  <div class="cad" id="feature" role="img" aria-label="3D model of the test stand">
   <!-- The still shows first, and stays where 3D cannot run. Files: public/models/teststand.glb and .png -->
-  <img class="cad-still" src={`${base}models/teststand.png`} alt="" width="828" height="900" decoding="async" />
+  <img class="cad-still" src={`${base}models/teststand.png`} alt="" width="828" height="883" decoding="async" />
   <canvas class="cad-3d" data-src={`${base}models/teststand.glb`} aria-hidden="true"></canvas>
   <i class="x tl" aria-hidden="true" set:html={cross} /><i class="x tr" aria-hidden="true" set:html={cross} /><i class="x bl" aria-hidden="true" set:html={cross} /><i class="x br" aria-hidden="true" set:html={cross} />
  </div>
