@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hub from '../components/Hub.astro';
-import Corners from '../components/Corners.astro';
+import SpaceSystems from '../components/SpaceSystems.astro';
 import About from '../components/About.astro';
 import Rocketry from '../components/Rocketry.astro';
 import Robotics from '../components/Robotics.astro';
@@ -12,13 +12,13 @@ import GraphicDesign from '../components/GraphicDesign.astro';
   <div class="world" id="world">
    <svg class="traces" id="traces"></svg>
    <div class="cell hub" style="--c:2;--r:2"><Hub /></div>
-   <div class="cell in-n" style="--c:2;--r:1"><Rocketry /></div>
-   <div class="cell in-ne" style="--c:3;--r:1"><About /></div>
+   <div class="cell in-n" style="--c:2;--r:1"><SpaceSystems /></div>
+   <div class="cell in-ne" style="--c:3;--r:1"><GraphicDesign /></div>
+   <div class="cell in-w" style="--c:1;--r:2"><Rocketry /></div>
    <div class="cell in-e" style="--c:3;--r:2"><Robotics /></div>
-   <div class="cell in-w" style="--c:1;--r:2"><GraphicDesign /></div>
+   <div class="cell in-s" style="--c:2;--r:3"><About /></div>
   </div>
  </div>
- <Corners />
  <a class="back" id="back" href="#" hidden>← centre</a>
 </Base>
 
@@ -37,7 +37,8 @@ const head = (k: string) => $(k).querySelector<HTMLElement>('h2')!;
 type Pt = [number, number];
 type Box = { l: number; t: number; r: number; b: number; cx: number; cy: number };
 // a and b: the hash keys at each end ('' is the centre).
-type Trace = { a: string; b: string; c: 'r' | 'b' | 'p' | 'y'; name: string; label?: string; at?: Pt; end?: boolean; pts: Pt[] };
+// thin: a centre line (no side face, a dot at its centre end). size: label font size. ink: black label.
+type Trace = { a: string; b: string; c: 'r' | 'b' | 'p' | 'y' | 'k'; name: string; label?: string; at?: Pt; end?: boolean; thin?: boolean; dot?: number; size?: number; ink?: boolean; pts: Pt[] };
 let traces: Trace[] = [];
 
 function box(el: Element): Box {
@@ -69,6 +70,19 @@ function sideLeg(S: Pt, E: Pt, first: 1 | -1, sIn = true, eIn = true): Pt[] {
   return [...(sIn ? [S] : []), ...leg(S2, E2, first), ...(eIn ? [E] : [])];
 }
 
+// Centre lines: a long straight run out of the centre, then isometric runs, then a flat stub into a side edge.
+function hRoute(S: Pt, E: Pt, run0: number, first: 1 | -1): Pt[] {
+  const dx = Math.sign(E[0] - S[0]) || 1;
+  const r = Math.max(0, Math.min(run0, Math.abs(E[0] - S[0]) - STUB - 20));
+  return [S, ...leg([S[0] + dx * r, S[1]], [E[0] - dx * STUB, E[1]], first), E];
+}
+// Centre lines that go up or down: a long upright run, one slant, then an upright run into a top or bottom edge.
+function vRoute(S: Pt, E: Pt, run0: number): Pt[] {
+  const v = Math.sign(E[1] - S[1]) || 1, sl = Math.abs(E[0] - S[0]) * T30, D = Math.abs(E[1] - S[1]);
+  const yA = S[1] + v * Math.min(run0, Math.max(20, D - STUB - sl));
+  return [S, [S[0], yA], [E[0], yA + v * sl], E];
+}
+
 // Orthogonal-free path with wide round bends, never wider than half of either run.
 function curve(raw: Pt[], r = 70): string {
   // Drop repeated points, so a zero-length stub never hides a corner.
@@ -88,57 +102,59 @@ function curve(raw: Pt[], r = 70): string {
 function draw() {
   svg.setAttribute('width', String(world.scrollWidth));
   svg.setAttribute('height', String(world.scrollHeight));
-  const c = box(core), f = box(feature), nm = box(core.querySelector('h1')!), g = 14, T: Trace[] = [];
+  const g = 14, T: Trace[] = [];
+  const hc = box(core.closest('.cell')!), hd = box(core.querySelector('h1 svg')!), rl = box(document.getElementById('roles')!), cd = box(feature);
+  const w = hd.r - hd.l, h = hd.b - hd.t, k = w / 435, fs = Math.max(13, Math.round(20 * k)), dot = Math.max(6, 10 * k);
+  const inX = (x: number) => Math.min(hc.r - 20, Math.max(hc.l + 20, x));
 
-  // Rocketry: three parallel lines go up, slant to a gutter left of the projects,
-  // and each one leaves the gutter with a slant into its own project.
-  const n = box($('rocketry')), y1 = (c.t + n.b) / 2;
+  // Centre: five thin lines run straight out from a dot each, as in Gavin's mock-up. Positions follow the header artwork.
+  const sh = box(head('space-systems')), rh = box(head('rocketry')), kh = box(head('robotics')), ah = box(head('about')), nd = box(node);
+  // On a narrow screen there is no room beside the centre, so the dots move above and below it.
+  const narrow = hc.r - hc.l < 700;
+  const Ds: Pt = narrow ? [hd.l + 0.25 * w, Math.min(hd.t, cd.t) - 28] : [hd.l + 0.107 * w, hd.t + 0.11 * h];
+  const Dg: Pt = narrow ? [cd.cx, Ds[1]] : [inX(cd.r + 0.14 * w), cd.t - 0.22 * w];
+  const Dr: Pt = narrow ? [hc.l + 16, Math.max(rl.b, cd.b) + 34] : [inX(hd.l - 0.34 * w), hd.t + 0.626 * h];
+  const Dk: Pt = narrow ? [hc.r - 16, Dr[1] + 44] : [inX(cd.r + 0.36 * w), cd.t + 0.75 * (cd.b - cd.t)];
+  const Da: Pt = narrow ? [hd.l + 0.85 * w, Dr[1]] : [hd.l + 0.85 * w, rl.b + 0.075 * w];
+  const lab = { s: [16, 5], g: [-16, 5], r: [16, 5], k: [-16, 5], a: [16, 5] } as const;
+  const at = (D: Pt, x: number, y: number, nx: number, ny: number): Pt => narrow ? [D[0] + nx, D[1] + ny] : [D[0] + x * k, D[1] + y * k];
+  const spoke = { a: '', thin: true, dot, size: fs };
+  // Rocketry climbs in the empty left edge of the centre, then runs flat into the heading, clear of the projects.
+  // On a wide screen it climbs in the projects' right margin, out of the centre view.
+  const xU = narrow ? hc.l + 8 : hc.l - 28, pr: Pt[] = [Dr, [xU, Dr[1]], [xU, rh.cy], [rh.r + 14, rh.cy]];
+  // On a narrow screen robotics climbs in the left margin of its own region, away from the CAD block.
+  const xK = hc.r + 22, pk: Pt[] = narrow ? [Dk, [xK, Dk[1]], [xK, kh.cy], [kh.l - 14, kh.cy]] : hRoute(Dk, [kh.l - 14, kh.cy], hc.r - Dk[0], 1);
+  T.push({ ...spoke, b: 'space-systems', c: 'b', name: 'space systems', label: 'space systems', end: !narrow, at: at(Ds, -22, 7, ...lab.s), pts: vRoute(Ds, [sh.r - 24, sh.b + 10], Ds[1] - hc.t) });
+  T.push({ ...spoke, b: 'graphic-design', c: 'y', ink: true, name: 'graphic design', label: 'graphic design', end: true, at: at(Dg, -22, 7, ...lab.g), pts: vRoute(Dg, [nd.cx, nd.b], Dg[1] - hc.t) });
+  T.push({ ...spoke, b: 'rocketry', c: 'r', name: 'rocketry', label: 'rocketry', at: at(Dr, 36, 7, ...lab.r), pts: pr });
+  T.push({ ...spoke, b: 'robotics', c: 'k', name: 'robotics', label: 'robotics', end: true, at: at(Dk, 37, -18, ...lab.k), pts: pk });
+  T.push({ ...spoke, b: 'about', c: 'p', name: 'about', label: 'about', at: at(Da, 13, 36, ...lab.a), pts: vRoute(Da, [ah.l + 30, ah.t - 4], hc.b - Da[1]) });
+
+  // Rocketry projects: three lines leave the bottom of the heading, slant to a gutter left of the projects,
+  // and each one meets its project's left edge square on. The first project takes the outer line, so none cross.
+  const n = box($('rocketry'));
   ['hydra', 'hells-kitchen', 'heartbreak'].forEach((id, i) => {
-    const a = box($(id)), sx = c.cx + (i - 1) * g, gx = n.l + 20 + i * g;
-    const ex = a.l - ($(id).classList.contains('flip') ? 12 : 0), st = Math.max(0, Math.min(STUB, ex - gx)), ey = a.t + 24, y2 = y1 - Math.abs(sx - gx) * T30;
-    T.push({ a: '', b: id, c: 'r', name: id.replace(/-/g, ' '), pts: [[sx, c.t], [sx, y1], [gx, y2], [gx, ey + (ex - st - gx) * T30], [ex - st, ey], [ex, ey]] });
+    const j = 2 - i, a = box($(id)), bx = rh.l + 16 + j * g, gx = n.l + 20 + j * g, y0 = rh.b + 10;
+    const ex = a.l - ($(id).classList.contains('flip') ? 12 : 0), st = Math.max(0, Math.min(STUB, ex - gx)), ey = a.t + 24;
+    T.push({ a: 'rocketry', b: id, c: 'r', name: id.replace(/-/g, ' '), pts: [[bx, rh.b], [bx, y0], [gx, y0 + (bx - gx) * T30], [gx, ey + (ex - st - gx) * T30], [ex - st, ey], [ex, ey]] });
   });
-  T[2].label = 'rocketry'; T[2].at = [c.cx + 2 * g + 6, c.t - 20];
 
-  // About and robotics leave the right side of the picture. About goes up first, robotics down first, so they never cross.
-  const ab = box(head('about')), rb = box(head('robotics'));
-  const ay = Math.min(f.cy - 10, Math.max(f.t + 16, nm.b + 14 + Math.max(0, nm.r - f.r) * T30)), my = Math.max(ay + 84, f.cy + 30);
-  // Each label sits on the side its line leaves from: below a line that rises, above one that falls.
-  const side = (pts: Pt[]): Pt => {
-    const q = pts.find((p) => Math.abs(p[1] - pts[0][1]) > 0.5) ?? pts[1];
-    return [pts[0][0] + 14, pts[0][1] + (q[1] < pts[0][1] ? 24 : -12)];
-  };
-  const pa = sideLeg([f.r, ay], [ab.l - 14, ab.cy], -1), pr = sideLeg([f.r, my], [rb.l - 14, rb.cy], 1);
-  T.push({ a: '', b: 'about', c: 'y', name: 'about', label: 'about', at: side(pa), pts: pa });
-  T.push({ a: '', b: 'robotics', c: 'b', name: 'robotics', label: 'robotics', at: side(pr), pts: pr });
-
-  // Graphic design: one line from the picture's left side to the node, dipping below its heading.
-  const nd = box(node), wy = f.cy + 30;
-  T.push({ a: '', b: 'graphic-design', c: 'p', name: 'graphic design', label: 'graphic design', end: true, at: [f.l - 16, wy - 14], pts: sideLeg([f.l, wy], [nd.r, nd.cy], 1) });
-
-  // Works: one trunk leaves the middle of the node's top edge, one its bottom edge.
-  // Each work branches off its trunk with a slant that meets the work's edge.
+  // Works: one trunk leaves the middle of the node's top edge. The centre line uses the bottom edge.
+  // Each work branches off the trunk and meets the work's edge square on.
   const tiles = [...document.querySelectorAll<HTMLElement>('.tile')].map((el) => ({ el, b: box(el) }));
   tiles.forEach((t, i) => {
-    const ex = t.b.r, sx = nd.cx, X = sx - ex;
-    // Try the trunk on the work's own side first, then the other trunk. Keep the one whose end lands on the work.
-    const pref = t.b.cy < nd.cy ? -1 : 1;
-    const plan = (v: 1 | -1) => {
-      const sy = v < 0 ? nd.t : nd.b, lim = sy + v * (24 + Math.max(0, X - STUB) * T30);
-      const ey = v < 0 ? Math.min(t.b.cy, lim) : Math.max(t.b.cy, lim);
-      return { v, sy, ey, ok: ey >= t.b.t + 12 && ey <= t.b.b - 12 };
-    };
-    const a = plan(pref), b = plan(-pref as 1 | -1), { v, sy, ey } = a.ok || !b.ok ? a : b;
-    const st = Math.min(STUB, X / 2);
-    T.push({ a: 'graphic-design', b: t.el.dataset.at!, c: 'p', name: `graphic design work ${i + 1}`, pts: [[sx, sy], [sx, ey - v * (X - st) * T30], [ex + st, ey], [ex, ey]] });
+    const ex = t.b.r, sx = nd.cx, X = sx - ex, sy = nd.t, st = Math.min(STUB, X / 2);
+    const ey = Math.min(t.b.cy, sy - (24 + Math.max(0, X - st) * T30));
+    T.push({ a: 'graphic-design', b: t.el.dataset.at!, c: 'p', name: `graphic design work ${i + 1}`, pts: [[sx, sy], [sx, ey + (X - st) * T30], [ex + st, ey], [ex, ey]] });
   });
 
   traces = T;
   // All side faces go in one layer under all lines, so a shared trunk never shows a face over a line.
   const ds = T.map((t) => curve(t.pts));
-  svg.innerHTML = `<g class="sides">${T.map((t, i) => `<path class="side ${t.c}" d="${ds[i]}" transform="translate(0 3)"/>`).join('')}</g>` + T.map((t, i) => {
-    const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}>${t.label}</text>` : '';
-    return `<a href="#${t.b}" class="${t.c}" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${ds[i]}"/><path class="line" d="${ds[i]}"/>${lab}</a>`;
+  svg.innerHTML = `<g class="sides">${T.map((t, i) => t.thin ? '' : `<path class="side ${t.c}" d="${ds[i]}" transform="translate(0 3)"/>`).join('')}</g>` + T.map((t, i) => {
+    const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}${t.size ? ` font-size="${t.size}"` : ''}${t.ink ? ' class="ink"' : ''}>${t.label}</text>` : '';
+    const d0 = t.dot ? `<circle cx="${t.pts[0][0]}" cy="${t.pts[0][1]}" r="${t.dot}"/>` : '';
+    return `<a href="#${t.b}" class="${t.c}${t.thin ? ' thin' : ''}" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${ds[i]}"/><path class="line" d="${ds[i]}"/>${d0}${lab}</a>`;
   }).join('');
 }
 
@@ -153,7 +169,7 @@ function go(smooth: boolean) {
     const cell = box(el.closest('.cell')!), b = box(el);
     left = cell.l; top = b.t - 24;
   } else {
-    const c = box(el ?? core);
+    const c = box(el?.querySelector('[data-focus]') ?? el ?? core);
     left = c.cx - W / 2; top = c.cy - H / 2;
   }
   vp.scrollTo({ left, top, behavior: smooth && !still.matches ? 'smooth' : 'auto' });
