@@ -126,7 +126,7 @@ function draw() {
   svg.setAttribute('width', String(world.scrollWidth));
   svg.setAttribute('height', String(world.scrollHeight));
   const g = 14, T: Trace[] = [];
-  const hc = box(core.closest('.cell')!), hd = box(core.querySelector('h1 svg')!), rl = box(document.getElementById('roles')!), cd = box(feature);
+  const hc = box(core.closest('.cell')!), hd = box(core.querySelector('h1 svg')!), rl0 = box(document.getElementById('roles')!), rl = { ...rl0, b: box(document.getElementById('clip')!).b }, cd = box(feature);
   const w = hd.r - hd.l, h = hd.b - hd.t, k = w / 435, fs = Math.max(13, Math.round(20 * k)), dot = Math.max(6, 10 * k);
   const narrow = hc.r - hc.l < 700;
   const inX = (x: number) => Math.min(hc.r - 20, Math.max(hc.l + 20, x));
