@@ -11,12 +11,13 @@ import GraphicDesign from '../components/GraphicDesign.astro';
  <div class="vp" id="vp">
   <div class="world" id="world">
    <svg class="traces" id="traces"></svg>
-   <div class="cell hub" style="--c:2;--r:2"><Hub /></div>
-   <div class="cell in-n" style="--c:2;--r:1"><SpaceSystems /></div>
-   <div class="cell in-ne" style="--c:3;--r:1"><GraphicDesign /></div>
-   <div class="cell in-w" style="--c:1;--r:2"><Rocketry /></div>
-   <div class="cell in-s" style="--c:2;--r:3"><Robotics /></div>
-   <div class="cell in-sw" style="--c:1;--r:3"><About /></div>
+   <i class="probe" id="probe" aria-hidden="true"></i>
+   <div class="hub" id="hub"><Hub /></div>
+   <SpaceSystems />
+   <GraphicDesign />
+   <Rocketry />
+   <About />
+   <Robotics />
   </div>
  </div>
  <nav class="nav" id="nav" aria-label="Map">
@@ -36,6 +37,8 @@ import GraphicDesign from '../components/GraphicDesign.astro';
 </Base>
 
 <script>
+import { hubAt, rocketTrunkY } from '../data/site';
+const HUB_Y = hubAt.y, TRUNK_Y = rocketTrunkY;
 // One continuous canvas. Each trace joins two places. A click travels to the end farther from the view.
 const vp = document.getElementById('vp')!;
 const world = document.getElementById('world')!;
@@ -51,12 +54,10 @@ document.addEventListener('click', (e) => { if (!(e.target as Element).closest('
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dropMenu.hidden) { setDrop(false); dropBtn.focus(); } });
 const core = document.getElementById('core')!;
 const node = document.getElementById('gd-node')!;
-const feature = document.getElementById('feature')!;
 const $ = (k: string) => document.querySelector<HTMLElement>(`[data-at="${k}"]`)!;
-const head = (k: string) => $(k).querySelector<HTMLElement>('h2')!;
 
 type Pt = [number, number];
-type Box = { l: number; t: number; r: number; b: number; cx: number; cy: number };
+type Box = { l: number; t: number; r: number; b: number; cx: number; cy: number; h: number; n?: number };
 // a and b: the hash keys at each end ('' is the centre).
 // thin: a centre line (no side face, a dot at its centre end). size: label font size. ink: black label.
 type Trace = { a: string; b: string; c: 'r' | 'b' | 'p' | 'y' | 'k'; name: string; label?: string; at?: Pt; end?: boolean; thin?: boolean; dot?: number; size?: number; ink?: boolean; pts: Pt[] };
@@ -65,7 +66,7 @@ let traces: Trace[] = [];
 function box(el: Element): Box {
   const w = world.getBoundingClientRect(), e = el.getBoundingClientRect();
   const l = e.left - w.left, t = e.top - w.top;
-  return { l, t, r: l + e.width, b: t + e.height, cx: l + e.width / 2, cy: t + e.height / 2 };
+  return { l, t, r: l + e.width, b: t + e.height, cx: l + e.width / 2, cy: t + e.height / 2, h: e.height, n: el.children.length };
 }
 
 // Lines run on isometric axes only: upright, or 30 degrees either way. Bends are round.
@@ -126,76 +127,80 @@ function curve(raw: Pt[], r = 70): string {
 function draw() {
   svg.setAttribute('width', String(world.scrollWidth));
   svg.setAttribute('height', String(world.scrollHeight));
-  const g = 14, T: Trace[] = [];
-  const hc = box(core.closest('.cell')!), hd = box(core.querySelector('h1 svg')!), rl = box(document.getElementById('roles')!), cd = box(feature);
+  const T: Trace[] = [];
+  const hd = box(core.querySelector('h1 svg')!), rl = box(document.getElementById('roles')!), hb = box(document.getElementById('hub')!);
   const w = hd.r - hd.l, h = hd.b - hd.t, k = w / 435, fs = Math.max(13, Math.round(20 * k)), dot = Math.max(6, 10 * k);
-  const narrow = hc.r - hc.l < 700;
-  const inX = (x: number) => Math.min(hc.r - 20, Math.max(hc.l + 20, x));
+  // u: one sketch unit in pixels. The sketch's origin follows from where the hub's centre sits.
+  const u = (document.getElementById('probe') as HTMLElement).offsetWidth / 100;
+  const oy = hb.cy - HUB_Y * u;
+  const one = (sel: string) => box(document.querySelector(sel)!);
 
-  // Centre: five thin lines run straight out from a dot each, as in Gavin's mock-up. Positions follow the header artwork.
-  // Set the rocketry section's top padding so its heading lines up with the rocketry dot.
-  // On a wide screen the heading sits lower than the dot, so the line can take a 30° slant down to it.
-  const rs = $('rocketry'), wantY = narrow ? Math.max(rl.b, cd.b) + 34 : hd.t + 0.626 * h + 0.45 * h;
-  const pt0 = parseFloat(getComputedStyle(rs).paddingTop) || 0, rh0 = box(head('rocketry'));
-  rs.style.paddingTop = `${Math.max(0, pt0 + wantY - rh0.cy)}px`;
-  const sh = box(head('space-systems')), rh = box(head('rocketry')), kh = box(head('robotics')), ah = box(head('about')), nd = box(node);
-  // On a narrow screen there is no room beside the centre, so the dots move above and below it.
-  const Ds: Pt = narrow ? [hd.l + 0.08 * w, Math.min(hd.t, cd.t) - 28] : [hd.l + 0.107 * w, hd.t + 0.11 * h];
-  // Graphic design: right above "Gavin", with clear space between.
-  const Dg: Pt = narrow ? [hd.l + 0.75 * w, Ds[1]] : [hd.l + 0.75 * w, hd.t + 0.29 * h - 0.3 * w];
-  // Rocketry sits close to the rocket in the artwork.
-  const Dr: Pt = narrow ? [hc.l + 16, Math.max(rl.b, cd.b) + 34] : [inX(hd.l - 0.08 * w), hd.t + 0.626 * h];
-  // Bottom edge: robotics below the role text, about further left, below the rocket.
-  const Dk: Pt = narrow ? [hd.l + 0.85 * w, Dr[1]] : [hd.l + 0.85 * w, rl.b + 0.075 * w];
-  const Da: Pt = narrow ? [hd.l + 0.45 * w, Dr[1]] : [hd.l + 0.22 * w, rl.b + 0.075 * w];
-  const lab = { s: [16, 5], g: [16, 5], r: [16, 5], k: [16, 5], a: [16, 5] } as const;
-  const at = (D: Pt, x: number, y: number, nx: number, ny: number): Pt => narrow ? [D[0] + nx, D[1] + ny] : [D[0] + x * k, D[1] + y * k];
+  // Centre: a dot for each region, placed on the header artwork as in Gavin's mock-up.
+  const Ds: Pt = [hd.l + 0.107 * w, hd.t + 0.11 * h];
+  const Dg: Pt = [hd.l + 0.75 * w, hd.t + 0.29 * h - 0.3 * w];
+  const Dr: Pt = [hd.l - 0.08 * w, hd.t + 0.626 * h];
+  const Dk: Pt = [hd.l + 0.85 * w, rl.b + 0.075 * w];
+  const Da: Pt = [hd.l + 0.3 * w, rl.b + 0.075 * w];
+  const ko = Math.max(k, 0.6), at = (D: Pt, x: number, y: number): Pt => [D[0] + x * ko, D[1] + y * ko];
   const spoke = { a: '', thin: true, dot, size: fs };
-  // Lines run straight for a short way (30% of the old run), then take the 30° isometric slant.
-  const RUN = 0.3;
-  // Rocketry: a short straight run west, a 30° slant down, then flat into the heading.
-  const rE: Pt = [rh.r + 14, rh.cy], rr = Math.max(40, RUN * (Dr[0] - hc.l)), rdx = (rE[1] - Dr[1]) / T30;
-  const pr: Pt[] = narrow || rE[1] - Dr[1] < 20 ? [Dr, [rE[0], Dr[1]]] : [Dr, [Dr[0] - rr, Dr[1]], [Dr[0] - rr - rdx, rE[1]], rE];
-  // On a narrow screen robotics climbs in the left margin of its own region, away from the CAD block.
-  // About: short drop, a 30° slant left inside the centre column, then down past the bottom of rocketry
-  // and flat across into its own region, so it never crosses the rocketry projects or the robotics line.
-  const aE: Pt = [ah.r - 30, ah.t - 4], aA = Da[1] + RUN * (hc.b - Da[1] + innerHeight * 0.25);
-  const aX = Math.min(Da[0] - 40, kh.l - 20), aB = aA + (Da[0] - aX) * T30;
-  const aF = Math.min(aE[1] - STUB, Math.max(aB + 80, box(rs).b + 80));
-  const pa: Pt[] = [Da, [Da[0], aA], [aX, aB], [aX, aF], [aE[0], aF], aE];
-  T.push({ ...spoke, b: 'space-systems', c: 'b', name: 'space systems', label: 'space systems', end: !narrow, at: at(Ds, -22, 7, ...lab.s), pts: vRoute(Ds, [narrow ? Math.min(sh.r - 24, Math.max(sh.l + 24, Ds[0])) : sh.l + 24, sh.b + 10], RUN * (Ds[1] - hc.t)) });
-  T.push({ ...spoke, b: 'graphic-design', c: 'y', ink: true, name: 'graphic design', label: 'graphic design', end: !narrow, at: at(Dg, -22, 7, ...lab.g), pts: vRoute(Dg, [nd.cx, nd.b], RUN * (Dg[1] - hc.t)) });
-  T.push({ ...spoke, b: 'rocketry', c: 'r', name: 'rocketry', label: 'rocketry', end: !narrow, at: at(Dr, -14, -16, ...lab.r), pts: pr });
-  T.push({ ...spoke, b: 'robotics', c: 'k', name: 'robotics', label: 'robotics', at: at(Dk, 13, 36, ...lab.k), pts: vRoute(Dk, [kh.l + 30, kh.t - 4], RUN * (hc.b - Dk[1] + innerHeight * 0.25)) });
-  T.push({ ...spoke, b: 'about', c: 'p', name: 'about', label: 'about', at: at(Da, 13, 36, ...lab.a), pts: pa });
+  const lane = { a: '', thin: true };
+  // Every line runs straight for a short way, then takes 30° slants. Bends are round.
+  const run0 = 0.2 * w;
 
-  // Rocketry projects run west from the heading. Each line leaves the heading's underside, runs west above the row,
-  // and drops square into the top of its project. The farthest project takes the leftmost, highest line, so none cross.
-  const ids = ['hydra', 'hells-kitchen', 'heartbreak'], y0 = rh.b + 0.22 * (rh.b - rh.t);
-  ids.forEach((id, i) => {
-    const a = box($(id)), fx = a.l + 40, j = ids.length - 1 - i;
-    const bx = rh.l + 24 + j * 16;
-    const yl = y0 + 18 + j * 16;
-    const pts: Pt[] = Math.abs(fx - bx) < 1 ? [[bx, y0], [bx, a.t]] : [[bx, y0], [bx, yl], [fx, yl], [fx, a.t]];
-    T.push({ a: 'rocketry', b: id, c: 'r', name: id.replace(/-/g, ' '), pts });
-  });
+  // Space systems: up, a slant left, then up into the underside of the text box.
+  const st = one('#space-text');
+  T.push({ ...spoke, b: 'space-systems', c: 'b', name: 'space systems', label: 'space systems', end: true, at: at(Ds, -22, 7), pts: vRoute(Ds, [st.l + 30, st.b + 4], run0) });
 
-  // Works: one trunk leaves the middle of the node's top edge. The centre line uses the bottom edge.
-  // Each work branches off the trunk and meets the work's edge square on.
-  const tiles = [...document.querySelectorAll<HTMLElement>('.tile')].map((el) => ({ el, b: box(el) }));
-  tiles.forEach((t, i) => {
-    const ex = t.b.r, sx = nd.cx, X = sx - ex, sy = nd.t, st = Math.min(STUB, X / 2);
-    const ey = Math.min(t.b.cy, sy - (24 + Math.max(0, X - st) * T30));
-    T.push({ a: 'graphic-design', b: t.el.dataset.at!, c: 'p', name: `graphic design work ${i + 1}`, pts: [[sx, sy], [sx, ey + (X - st) * T30], [ex + st, ey], [ex, ey]] });
+  // Graphic design: up and right into the underside of the node.
+  const nd = box(node);
+  T.push({ ...spoke, b: 'graphic-design', c: 'y', ink: true, name: 'graphic design', label: 'graphic design', end: true, at: at(Dg, -22, 7), pts: vRoute(Dg, [nd.l + 30, nd.b], run0) });
+
+  // Rocketry: a short run west, a slant down to the trunk, and the trunk west to Hell's Kitchen.
+  // Heartbreak branches up off the trunk; Hydra drops off it.
+  const Ty = oy + TRUNK_Y * u, J: Pt = [Dr[0] - run0 - (Ty - Dr[1]) / T30, Ty];
+  const hk = box($('hells-kitchen').querySelector('.clip')!), hkX = hk.l + 0.6 * (hk.r - hk.l);
+  const hkF = hkX + (hk.t - STUB - Ty) / T30;
+  T.push({ ...spoke, b: 'rocketry', c: 'r', name: 'rocketry', label: 'rocketry', end: true, at: at(Dr, -14, -16),
+    pts: [Dr, [Dr[0] - run0, Dr[1]], J, [hkF, Ty], [hkX, hk.t - STUB], [hkX, hk.t]] });
+  const hbT = box($('heartbreak').querySelector('[data-text]')!), hbE: Pt = [hbT.r + 8, hbT.t + 14];
+  const hbP: Pt = [hbE[0] + STUB + (Ty - hbE[1]) / T30, Ty];
+  T.push({ ...lane, b: 'heartbreak', c: 'r', name: 'heartbreak', pts: [J, hbP, [hbE[0] + STUB, hbE[1]], hbE] });
+  const hy = box($('hydra').querySelector('.fig')!), hyX = hy.l + 28 * u;
+  T.push({ ...lane, b: 'hydra', c: 'r', name: 'hydra', pts: [J, [hyX, Ty], [hyX, hy.t]] });
+
+  // About: down, then into the top of its text box.
+  const ab = one('#about-text');
+  T.push({ ...spoke, b: 'about', c: 'p', name: 'about', label: 'about', at: at(Da, 13, 36), pts: vRoute(Da, [Math.min(ab.r - 30, Math.max(ab.l + 30, Da[0])), ab.t - 4], run0) });
+
+  // Robotics: down, a slant right, then down the left side of the rows.
+  const rb = one('#robotics-rows');
+  T.push({ ...spoke, b: 'robotics', c: 'k', name: 'robotics', label: 'robotics', at: at(Dk, 13, 36), pts: vRoute(Dk, [rb.l - 16 * u, rb.b - 0.4 * (rb.b - rb.t) / Math.max(1, rb.n)], run0) });
+
+  // Graphic design groups: each line leaves the node and meets its group's entry box on the left side, square on.
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-at="graphic-design"] .group')];
+  const rights = groups.filter((g) => g.dataset.from === 'right');
+  groups.forEach((g) => {
+    const e = box(g.querySelector('.enter')!), E: Pt = [e.l, e.cy], from = g.dataset.from;
+    let pts: Pt[];
+    if (from === 'top') {
+      const S: Pt = [nd.l + 24 * u, nd.t];
+      pts = [S, [S[0], E[1] + (E[0] - STUB - S[0]) * T30], [E[0] - STUB, E[1]], E];
+    } else if (from === 'bottom') {
+      const S: Pt = [nd.r - 24, nd.b];
+      pts = [S, [S[0], E[1] - (E[0] - STUB - S[0]) * T30], [E[0] - STUB, E[1]], E];
+    } else {
+      const i = rights.indexOf(g), S: Pt = [nd.r, nd.t + nd.h * (rights.length === 1 ? 0.5 : 0.3 + 0.5 * i / (rights.length - 1))];
+      pts = [S, [Math.max(S[0] + 12, E[0] - STUB - Math.abs(E[1] - S[1]) / T30), S[1]], [E[0] - STUB, E[1]], E];
+    }
+    T.push({ ...lane, a: 'graphic-design', b: g.dataset.at!, c: 'p', name: `graphic design group`, pts });
   });
 
   traces = T;
-  // All side faces go in one layer under all lines, so a shared trunk never shows a face over a line.
   const ds = T.map((t) => curve(t.pts));
-  svg.innerHTML = `<g class="sides">${T.map((t, i) => t.thin ? '' : `<path class="side ${t.c}" d="${ds[i]}" transform="translate(0 3)"/>`).join('')}</g>` + T.map((t, i) => {
+  svg.innerHTML = T.map((t, i) => {
     const lab = t.label && t.at ? `<text x="${t.at[0]}" y="${t.at[1]}"${t.end ? ' text-anchor="end"' : ''}${t.size ? ` font-size="${t.size}"` : ''}${t.ink ? ' class="ink"' : ''}>${t.label}</text>` : '';
     const d0 = t.dot ? `<circle cx="${t.pts[0][0]}" cy="${t.pts[0][1]}" r="${t.dot}"/>` : '';
-    return `<a href="#${t.b}" class="${t.c}${t.thin ? ' thin' : ''}" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${ds[i]}"/><path class="line" d="${ds[i]}"/>${d0}${lab}</a>`;
+    return `<a href="#${t.b}" class="${t.c} thin" data-i="${i}" aria-label="Line: ${t.name}"><path class="hit" d="${ds[i]}"/><path class="line" d="${ds[i]}"/>${d0}${lab}</a>`;
   }).join('');
 }
 
@@ -207,20 +212,28 @@ function go(smooth: boolean) {
   // The top bar covers the top of the view, so every place is framed below it.
   const W = vp.clientWidth, N = nav.offsetHeight, H = vp.clientHeight - N;
   let left: number, top: number;
-  if (el && !el.hasAttribute('data-center')) {
-    const cell = box(el.closest('.cell')!), b = box(el), hd2 = el.querySelector('h2');
-    // A west region opens at its heading, the end nearest the centre. A project opens at its own left edge.
-    if (el.closest('.in-w') && hd2) { const h2 = box(hd2); left = h2.r + 120 - W; top = h2.t - 24 - N; }
-    else if (el.tagName === 'ARTICLE') { left = b.l - 48; top = b.t - 24 - N; }
-    else { left = b.l < cell.l ? b.l - 48 : Math.max(cell.l, b.l); top = b.t - 24 - N; }
+  if (el) {
+    // Frame the whole place when it fits. When it does not, show the end nearest the centre.
+    // A region with a focus box (the graphic design node) opens centred on it.
+    // A region too big for the view opens on its entry: the place its centre line reaches first.
+    const focus = el.querySelector<HTMLElement>('[data-focus]');
+    const boxes = (q: HTMLElement) => (q.matches('.bx') ? [q] : [...q.querySelectorAll<HTMLElement>('.bx')]).map(box);
+    let bs = focus ? [box(focus)] : boxes(el);
+    const entry = el.querySelector<HTMLElement>('[data-entry]');
+    if (entry && Math.max(...bs.map((q) => q.r)) - Math.min(...bs.map((q) => q.l)) > W - 16) bs = boxes(entry);
+    const l = Math.min(...bs.map((q) => q.l)), r = Math.max(...bs.map((q) => q.r)), t = Math.min(...bs.map((q) => q.t)), b = Math.max(...bs.map((q) => q.b));
+    left = r - l <= W - 16 ? (l + r) / 2 - W / 2 : l - (W < 700 ? 12 : 48);
+    top = b - t <= H - 48 ? (t + b) / 2 - H / 2 - N : t - 32 - N;
   } else {
-    const c = box(el?.querySelector('[data-focus]') ?? el ?? core);
-    left = c.cx - W / 2; top = c.cy - H / 2 - N;
+    // The centre view frames the header, the model and the dot labels.
+    const bs = [box(core), ...[...svg.querySelectorAll('text')].map(box)].filter((q) => Math.abs(q.cy - box(core).cy) < box(core).h);
+    const l = Math.min(...bs.map((q) => q.l)), r = Math.max(...bs.map((q) => q.r)), c = box(core);
+    left = (l + r) / 2 - W / 2; top = c.cy - H / 2 - N;
   }
   vp.scrollTo({ left, top, behavior: smooth && !still.matches ? 'smooth' : 'auto' });
   back.hidden = !el;
   // Mark the region of the current place in the top bar.
-  const region = el ? el.closest('section')?.dataset.at ?? key : '';
+  const region = el ? el.closest<HTMLElement>('.region')?.dataset.at ?? key : '';
   nav.querySelectorAll('a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.k === region));
   dropBtn.toggleAttribute('data-current', ['space-systems', 'rocketry', 'robotics'].includes(region));
 }

@@ -1,6 +1,8 @@
 ---
+import { spaceBoxes, pos } from '../data/site';
 ---
-<section data-at="space-systems">
- <p class="note">Placeholder: space systems work goes here.</p>
- <h2 class="disp blue">space systems</h2>
-</section>
+<div class="region" data-at="space-systems" style="--rc:var(--blue)">
+ {spaceBoxes.map((b) => b.kind === 'text'
+  ? <div class="bx text" id="space-text" data-entry style={pos(b)}><h3>space systems</h3><p class="note">Placeholder: space systems work goes here.</p></div>
+  : <div class="bx img" style={pos(b)}><span>image</span></div>)}
+</div>

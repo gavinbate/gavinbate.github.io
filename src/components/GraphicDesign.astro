@@ -1,15 +1,14 @@
 ---
-import { graphics } from '../data/site';
+import { gdNode, gdGroups, pos } from '../data/site';
+// The pink node, and its groups. Groups come from src/data/site.ts.
 ---
-<section class="gdmap" data-at="graphic-design" data-center>
- <div class="gd-tiles">
-  {graphics.map((id, i) => <div class:list={['tile', 'pink']} data-at={id} data-center></div>)}
- </div>
- <div class="gd-node" data-focus>
-  <div class="node-sq" id="gd-node"></div>
-  <div class="gd-text">
-   <h2 class="disp pink">graphic<br>design</h2>
-   <p class="note">The pale squares hold the place of the images and video from the current site.</p>
+<div class="region" data-at="graphic-design" style="--rc:var(--pink)">
+ <div class="bx node" id="gd-node" data-focus style={pos(gdNode)}><span class="disp">graphic design</span></div>
+ {gdGroups.map((g) => (
+  <div class="group" data-at={g.id} data-from={g.from}>
+   {g.boxes.map((b, i) => b.kind === 'text'
+    ? <div class:list={['bx text', i === g.enter && 'enter']} style={pos({ ...b, x: g.x + b.x, y: g.y + b.y })}><h3>Placeholder</h3><p class="note">Project name and a short note.</p></div>
+    : <div class:list={['bx img', i === g.enter && 'enter']} style={pos({ ...b, x: g.x + b.x, y: g.y + b.y })}><span>image</span></div>)}
   </div>
- </div>
-</section>
+ ))}
+</div>

@@ -32,3 +32,68 @@ export const rockets = [
 
 // Graphic design works. Replace with real images: put files in public/gd/ and add an img path.
 export const graphics = ['gd-1', 'gd-2', 'gd-3', 'gd-4', 'gd-5', 'gd-6'];
+
+// ---- Map layout ----
+// Positions follow Gavin's sketch. Units: 1 unit = 1% of the header art's width, so the whole map scales with the centre.
+// x, y: top-left corner; w, h: size. kind: 'img' (image place), 'text' (text box), 'fig' (big figure), 'clip' (engine video).
+export type Bx = { x: number; y: number; w: number; h: number; kind: 'img' | 'text' | 'fig' | 'clip' };
+
+// Space systems: four images around one text box. The line enters under the text box.
+export const spaceBoxes: Bx[] = [
+  { x: 503, y: 195, w: 83, h: 55, kind: 'img' },
+  { x: 593, y: 207, w: 41, h: 20, kind: 'img' },
+  { x: 593, y: 236, w: 53, h: 33, kind: 'img' },
+  { x: 515, y: 259, w: 71, h: 35, kind: 'img' },
+  { x: 593, y: 276, w: 95, h: 55, kind: 'text' },
+];
+
+// Rocketry: one group per project, two images above one text box. Groups hang off one trunk that runs west.
+export const rocketGroups: { id: string; x: number; y: number }[] = [
+  { id: 'heartbreak', x: 148, y: 380 },
+  { id: 'hells-kitchen', x: 60, y: 617 },
+  { id: 'hydra', x: 342, y: 698 },
+];
+export const rocketTrunkY = 548;
+
+// About: one text box with a small image to its right.
+export const aboutBoxes: Bx[] = [{ x: 560, y: 608, w: 108, h: 55, kind: 'text' }, { x: 677, y: 608, w: 40, h: 35, kind: 'img' }];
+
+// Robotics: a column of rows, each an image with a short text box. Add or remove rows here.
+export const roboticsAt = { x: 856, y: 637 };
+export const roboticsRows: { title: string; text?: string[] }[] = [
+  {
+    title: 'FIRST Robotics Competition',
+    text: [
+      'Each year, high school teams get about six weeks to design, build and program an industrial-scale robot. Then they compete in a sport-style event. The rules change every year.',
+      'The nearest event is the Canadian Pacific Regional in Victoria. Teams come from North America, South America and Asia. Teams also run community events to bring more people into STEM.',
+    ],
+  },
+  { title: 'Placeholder: robotics project' },
+  { title: 'Placeholder: robotics project' },
+  { title: 'Placeholder: robotics project' },
+];
+
+// Graphic design: the pink node, and groups of one text box and four images. Add or remove groups here.
+// from: the node edge the group's line leaves ('top', 'right' or 'bottom'). enter: the box index the line enters,
+// on its left side. Box positions are relative to the group's x, y.
+export const gdNode = { x: 863, y: 226, w: 93, h: 56 };
+export const gdGroups: { id: string; x: number; y: number; from: 'top' | 'right' | 'bottom'; enter: number; boxes: Bx[] }[] = [
+  { id: 'gd-1', x: 945, y: 22, from: 'top', enter: 0, boxes: [
+    { x: 0, y: 0, w: 92, h: 62, kind: 'img' }, { x: 0, y: 68, w: 53, h: 36, kind: 'text' },
+    { x: 59, y: 68, w: 53, h: 36, kind: 'img' }, { x: 19, y: 112, w: 53, h: 36, kind: 'img' }, { x: 81, y: 109, w: 33, h: 23, kind: 'img' } ] },
+  { id: 'gd-2', x: 1245, y: 90, from: 'right', enter: 1, boxes: [
+    { x: 60, y: 0, w: 72, h: 49, kind: 'img' }, { x: 0, y: 42, w: 53, h: 36, kind: 'text' },
+    { x: 60, y: 55, w: 53, h: 35, kind: 'img' }, { x: 119, y: 55, w: 54, h: 35, kind: 'img' }, { x: 0, y: 84, w: 53, h: 35, kind: 'img' } ] },
+  { id: 'gd-3', x: 1172, y: 320, from: 'right', enter: 2, boxes: [
+    { x: 26, y: 0, w: 53, h: 35, kind: 'img' }, { x: 86, y: 0, w: 53, h: 35, kind: 'img' }, { x: 0, y: 43, w: 53, h: 36, kind: 'text' },
+    { x: 59, y: 43, w: 53, h: 35, kind: 'img' }, { x: 17, y: 85, w: 105, h: 35, kind: 'img' } ] },
+  { id: 'gd-4', x: 1330, y: 525, from: 'bottom', enter: 2, boxes: [
+    { x: 26, y: 0, w: 53, h: 36, kind: 'img' }, { x: 86, y: 0, w: 53, h: 36, kind: 'img' }, { x: 0, y: 45, w: 53, h: 36, kind: 'text' },
+    { x: 59, y: 45, w: 53, h: 36, kind: 'img' }, { x: 17, y: 87, w: 105, h: 35, kind: 'img' } ] },
+];
+// Where the centre of the hub sits on the sketch, and the sketch's size.
+export const hubAt = { x: 758, y: 475 };
+export const mapSize = { w: 1500, h: 830 };
+
+export const pos = (b: { x: number; y: number; w?: number; h?: number }) =>
+  `--x:${b.x};--y:${b.y}` + (b.w ? `;--bw:${b.w}` : '') + (b.h ? `;--bh:${b.h}` : '');
