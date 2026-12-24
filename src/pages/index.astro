@@ -391,7 +391,9 @@ function intro() {
   if (!root.classList.contains('intro')) return;
   const all: Animation[] = [];
   const ease = 'cubic-bezier(.2,.9,.25,1.15)';
-  const play = (el: Element, k: Keyframe[], o: KeyframeAnimationOptions) => all.push(el.animate(k, { fill: 'backwards', ...o }));
+  // SP: overall speed. Every time below is written at the original pace, then divided by 1.3 (30% faster).
+  const SP = 1 / 1.3;
+  const play = (el: Element, k: Keyframe[], o: KeyframeAnimationOptions) => all.push(el.animate(k, { fill: 'backwards', ...o, duration: Number(o.duration ?? 0) * SP, delay: Number(o.delay ?? 0) * SP }));
   const logo = core.querySelector('h1 svg')!, parts = [...logo.children];
   // Children, in file order: defs, Gavin, nut, wrench, rocket, station, Bate. Each slides in along an isometric axis.
   const iso = (x: number, y: number) => `translate(${x * 0.866 * 90}px,${y * 0.5 * 90}px)`;
@@ -417,10 +419,10 @@ function intro() {
     // Width steps on timers: CSS animation does not reach shapes inside a clipPath in every browser.
     const full = bb.width + 8;
     r.setAttribute('width', '0');
-    for (let k = 1; k <= s; k++) timers.push(window.setTimeout(() => r.setAttribute('width', String((full * k) / s)), d + (k - 1) * 90));
+    for (let k = 1; k <= s; k++) timers.push(window.setTimeout(() => r.setAttribute('width', String((full * k) / s)), (d + (k - 1) * 90) * SP));
     reveal.push(() => r.setAttribute('width', String(full)));
   });
-  typed = new Promise((res) => timers.push(window.setTimeout(res, t0 + 9 * 90 + 200)));
+  typed = new Promise((res) => timers.push(window.setTimeout(res, (t0 + 9 * 90 + 200) * SP)));
   const t1 = t0 + 9 * 90 + 320;
   play(document.getElementById('roles')!, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: t1, easing: 'ease-out' });
   // Lines: centre lines first, then the project lines that leave the nodes.
