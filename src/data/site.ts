@@ -57,7 +57,7 @@ export const rocketGroups: { id: string; x: number; y: number }[] = [
 export const rocketNode = { x: 320, y: 500, w: 110, h: 70 };
 
 // About: one text box with a small image to its right.
-export const aboutBoxes: Bx[] = [{ x: 560, y: 608, w: 108, h: 55, kind: 'text' }, { x: 677, y: 608, w: 40, h: 35, kind: 'img' }];
+export const aboutBoxes: Bx[] = [{ x: 560, y: 608, w: 108, h: 55, kind: 'text' }, { x: 677, y: 608, w: 40, h: 40, kind: 'img' }];
 
 // Robotics: a column of rows, each an image with a short text box. Add or remove rows here.
 export const roboticsAt = { x: 856, y: 690 };

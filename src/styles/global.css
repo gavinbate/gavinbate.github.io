@@ -123,3 +123,7 @@ p{margin:0 0 18px;max-width:62ch}
 /* isometric grid behind the map: vertical and 30° lines, faint, moving with the map */
 .js .world{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1.7320508 1' preserveAspectRatio='none'%3E%3Cpath d='M0 0V1M.8660254 0V1M0 1L1.7320508 0M0 0L1.7320508 1' fill='none' stroke='%233651A3' stroke-opacity='.1' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");background-size:calc(20.78461 * var(--u)) calc(12 * var(--u));background-position:var(--px) var(--py)}
 .js .bx.art{object-fit:contain;pointer-events:none}
+
+/* about: headshot photo and links */
+.js .bx.photo{object-fit:cover;display:block}
+.links{display:flex;gap:1.2em;flex-wrap:wrap}

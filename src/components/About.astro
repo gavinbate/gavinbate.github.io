@@ -1,12 +1,13 @@
 ---
 import { aboutBoxes, pos } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <div class="region" data-at="about" style="--rc:var(--pink)">
  <div class="bx text" id="about-text" style={pos(aboutBoxes[0])}>
   <h3>about</h3>
-  <p>Gavin Bate is a third-year engineering student at the University of British Columbia. He likes spaceflight and robotics. He also likes mountain biking, skiing and graphic design.</p>
-  <p><a class="strong" href="https://www.linkedin.com/">LinkedIn</a></p>
+  <p>I am a third year engineering student at the University of British Columbia. I love the design process, whether it's a rocket engine, robot, or art project.</p>
+  <p class="links"><a class="strong" href="https://www.linkedin.com/">LinkedIn</a> <a class="strong" href="https://www.instagram.com/gavinbatevisualmedia/">Instagram</a></p>
   <p class="note">by gavin bate - since 2006 - keep moving</p>
  </div>
- <div class="bx img" style={pos(aboutBoxes[1])}><span>image</span></div>
+ <img class="bx photo" src={`${base}media/about/headshot.jpg`} alt="Gavin Bate" width="400" height="400" loading="lazy" decoding="async" style={pos(aboutBoxes[1])} />
 </div>
