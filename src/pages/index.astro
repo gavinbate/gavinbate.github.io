@@ -475,7 +475,7 @@ window.addEventListener('hashchange', () => {
   go(true);
 });
 // Opening animation, once, on the centre view only. The logo builds piece by piece on isometric axes,
-// the name types in, then every line draws out from the centre and its dot, arrowhead and label pop in.
+// the name types in, then the lines and the test stand fade in.
 // A click, a key or a scroll skips to the end. With reduced motion, the page shows at once.
 function intro() {
   const root = document.documentElement;
@@ -516,20 +516,11 @@ function intro() {
   typed = new Promise((res) => timers.push(window.setTimeout(res, (t0 + 9 * 90 + 200) * SP)));
   const t1 = t0 + 9 * 90 + 320;
   play(document.getElementById('roles')!, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: t1, easing: 'ease-out' });
-  // Lines: centre lines first, then the project lines that leave the nodes.
-  const t2 = t1 + 250;
-  svg.querySelectorAll<SVGAElement>(':scope > a').forEach((a) => {
-    const t = traces[+a.dataset.i!], hub = t && t.a === '';
-    const d = t2 + (hub ? 0 : 700), line = a.querySelector<SVGPathElement>('.line')!, side = svg.querySelector<SVGPathElement>(`.sides path:nth-of-type(${+a.dataset.i! + 1})`);
-    const len = line.getTotalLength(), dur = Math.min(1100, 350 + len * 0.6);
-    for (const p of [line, side]) if (p) { p.style.strokeDasharray = `${len}`; play(p, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: dur, delay: d, easing: 'cubic-bezier(.5,0,.2,1)' }); }
-    a.querySelectorAll('circle').forEach((e) => play(e, [{ transform: 'scale(0)', transformOrigin: 'center', transformBox: 'fill-box' }, { transform: 'scale(1)', transformOrigin: 'center', transformBox: 'fill-box' }], { duration: 300, delay: d - 150, easing: ease }));
-    a.querySelectorAll('text, .pill').forEach((e) => play(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: d + 150 }));
-    a.querySelectorAll('.tip').forEach((e) => play(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: d + dur - 80 }));
-    svg.querySelectorAll(`.sides g:nth-of-type(${+a.dataset.i! + 1}) .tip`).forEach((e) => play(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: d + dur - 80 }));
-  });
+  // Lines: the centre lines, their dots and labels fade in together. Only opacity changes, so it stays smooth.
+  const t2 = t1 + 150;
+  play(svg, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: t2, easing: 'ease-out' });
   // The test stand fades in as the lines finish.
-  play(document.getElementById('feature')!, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: t2 + 500, easing: 'ease-out' });
+  play(document.getElementById('feature')!, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: t2 + 200, easing: 'ease-out' });
   root.classList.remove('intro');
   const skip = () => { all.forEach((x) => x.finish()); timers.forEach(clearTimeout); reveal.forEach((f) => f()); off(); finish(); };
   const off = () => ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((e) => removeEventListener(e, skip));
@@ -538,12 +529,13 @@ function intro() {
   function finish() {
     if (done) return; done = true;
     off();
-    svg.querySelectorAll<SVGElement>('.line, .side').forEach((p) => p.style.removeProperty('stroke-dasharray'));
     clips.forEach((cp) => { logo.querySelector(`[clip-path="url(#${cp.id})"]`)?.removeAttribute('clip-path'); cp.remove(); });
+    dispatchEvent(new Event('intro-done'));
   }
   Promise.all([typed, ...all.map((x) => x.finished.catch(() => {}))]).then(finish);
 }
-window.addEventListener('load', () => { redraw(); intro(); });
+// Start as soon as the fonts are ready (at most 800 ms), not after every file has loaded.
+Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 800))]).then(() => { redraw(); intro(); });
 // Replay: "gavin bate" in the top bar plays the intro again when the centre view already shows.
 // This also works with reduced motion turned on, because the visitor asks for it.
 document.querySelector<HTMLAnchorElement>('.nav .home')!.addEventListener('click', (e) => {

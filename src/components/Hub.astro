@@ -47,7 +47,7 @@ async function start() {
   let renderer: WebGLRenderer;
   try { renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { return; }
   // The model file is compressed (meshopt) with quantized positions, so it stays small.
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await bytes(), '');
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await data, '');
   gltf.scene.updateMatrixWorld(true);
   let src: Mesh | undefined;
   gltf.scene.traverse((o) => { if (!src && o instanceof Mesh) src = o; });
@@ -157,5 +157,13 @@ box.addEventListener('click', (e) => {
   if ((e.target as Element).closest('a')) return;
   if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) location.hash = 'hells-kitchen';
 });
-start().catch(() => { /* keep the still image */ });
+// The download starts at once; the heavy unpacking waits until the opening animation ends, so the two never compete.
+const data = bytes();
+const run = () => start().catch(() => { /* keep the still image */ });
+if (document.documentElement.classList.contains('intro')) {
+  let ran = false;
+  const once = () => { if (!ran) { ran = true; run(); } };
+  addEventListener('intro-done', once, { once: true });
+  setTimeout(once, 5000);
+} else run();
 </script>
