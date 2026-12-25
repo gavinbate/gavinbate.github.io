@@ -34,8 +34,10 @@ p{margin:0 0 18px;max-width:62ch}
 .cad.live .cad-3d{opacity:1}.cad.live .cad-still{opacity:0}
 .cad .x{position:absolute;width:calc(var(--w) * .07);color:var(--blue);line-height:0}
 .cad .x svg{display:block;width:100%;height:auto}
-.cad .tl{top:0;left:0;transform:translate(0,0)}.cad .tr{top:0;right:0;transform:translate(0,0)}
-.cad .bl{bottom:0;left:0;transform:translate(0,0)}.cad .br{bottom:0;right:0;transform:translate(0,0)}
+/* Render crosses sit a little inside the slot, clear of the fixed screen corners. */
+.cad{--xi:calc(var(--w) * .12)}
+.cad .tl{top:var(--xi);left:var(--xi)}.cad .tr{top:var(--xi);right:var(--xi)}
+.cad .bl{bottom:var(--xi);left:var(--xi)}.cad .br{bottom:var(--xi);right:var(--xi)}
 
 /* traces */
 .traces,.back{display:none}
@@ -138,6 +140,8 @@ img.img{padding:0;object-fit:cover;display:block;background:#fff}
 .js .corners{display:block;position:fixed;inset:52px 0 0;z-index:2;pointer-events:none}
 .corner{position:absolute;width:clamp(18px,2.2vw,26px)}
 .corner svg{display:block;width:100%;height:auto}
+/* One solid L, drawn for the bottom-left corner and mirrored for the others so it always opens inward. */
+.corner.tl svg{transform:scaleY(-1)}.corner.tr svg{transform:scale(-1,-1)}.corner.br svg{transform:scaleX(-1)}
 .corner.tl{top:20px;left:20px;color:var(--red)}.corner.tr{top:20px;right:20px;color:var(--blue)}.corner.bl{bottom:20px;left:20px;color:var(--yellow)}.corner.br{bottom:20px;right:20px;color:var(--pink)}
 @media(max-width:700px){.corner.br{bottom:92px;right:20px}.corner.bl{bottom:92px}}
 /* Phones: a white bar along the bottom holds the back and map buttons, so they cover no content. */
