@@ -34,7 +34,7 @@ export const rockets: { id: string; name: string; text: string[]; img?: { src: s
   },
 ];
 // The rocketry node text.
-export const rocketOverview = 'I’m the Vice President Operations of the Aerospace Engineering Design Team at UBCO. I lead marketing, events, merchandise, and outreach. I’m also a member of the fluid systems subteam, working on the propellant fill and feed system for our liquid rocket engine.';
+export const rocketOverview = 'I currently hold the role Vice President Operations of the Aerospace Engineering Design Team at UBCO. I lead marketing, events, merchandise, and outreach. I’m also a member of the fluid systems subteam, working on the propellant fill and feed system for our liquid rocket engine.';
 
 // Graphic design works. Replace with real images: put files in public/gd/ and add an img path.
 export const graphics = ['gd-1', 'gd-2', 'gd-3', 'gd-4', 'gd-5', 'gd-6'];
@@ -92,8 +92,8 @@ export const roboticsRows: { title: string; img?: string; text?: string[] }[] = 
 export const gdNode = { x: 863, y: 226, w: 93, h: 56, m: { x: 880, y: 226, w: 62 } };
 // Gavin's isometric drawing of a pot of design tools, to the left of the node.
 export const gdArt = [{ src: 'media/designtools.png', x: 818, y: 237, w: 30, h: 36 }];
-export const gdGroups: { id: string; title: string; label: string; x: number; y: number; from: 'top' | 'right' | 'bottom'; enter: number; boxes: Bx[] }[] = [
-  { id: 'gd-1', title: 'UBCO Aerospace website', label: 'aerospace website', x: 945, y: 22, from: 'top', enter: 0, boxes: [
+export const gdGroups: { id: string; title: string; label: string; note?: string; x: number; y: number; from: 'top' | 'right' | 'bottom'; enter: number; boxes: Bx[] }[] = [
+  { id: 'gd-1', title: 'UBCO Aerospace website', label: 'aerospace website', note: 'I was tasked with updating our team’s website and bringing it up to date with current projects.', x: 945, y: 22, from: 'top', enter: 0, boxes: [
     { x: 0, y: 0, w: 92, h: 62, kind: 'img' }, { x: 0, y: 68, w: 53, h: 36, kind: 'text' },
     { x: 59, y: 68, w: 53, h: 36, kind: 'img' }, { x: 19, y: 112, w: 53, h: 36, kind: 'img' }, { x: 81, y: 109, w: 33, h: 23, kind: 'img' } ] },
   { id: 'gd-2', title: 'Dragon Lady livery', label: 'dragon lady', x: 1245, y: 90, from: 'right', enter: 1, boxes: [
