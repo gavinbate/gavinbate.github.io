@@ -199,3 +199,5 @@ img.img{padding:0;object-fit:cover;display:block;background:#fff}
 .js.col .region,.js.col[data-show]:not([data-show=home]) .hub{display:none}
 .js.col:not([data-show]) [data-at=about],.js.col[data-show=home] [data-at=about],.js.col[data-show=rocketry] [data-at=rocketry],.js.col[data-show=space-systems] [data-at=space-systems],.js.col[data-show=graphic-design] [data-at=graphic-design],.js.col[data-show=robotics] [data-at=robotics]{display:flex}
 .js.col[data-show]:not([data-show=home]) .region{margin-top:0}
+/* Phone rocketry order (Gavin): test stand, Mainsail, Hydra Mini, Heartbreak. */
+.col [data-at=hells-kitchen]{order:1}.col [data-at=mainsail]{order:2}.col [data-at=hydra]{order:3}.col [data-at=heartbreak]{order:4}
