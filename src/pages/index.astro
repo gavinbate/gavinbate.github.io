@@ -36,20 +36,13 @@ import GraphicDesign from '../components/GraphicDesign.astro';
   <a href="#map" data-k="map" class="map-btn" aria-label="Map overview" title="Map overview"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3z M8 3v15 M16 6v15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>
  </nav>
  <Corners />
- <div class="mbar" aria-hidden="true"></div>
  <a class="back" id="back" href="#" hidden>back</a>
- <!-- Phones: arrows step through the areas in a set order. -->
- <div class="steps" id="steps">
-  <button type="button" class="step" id="step-prev" aria-label="Previous area"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg></button>
-  <span class="step-name" id="step-name"></span>
-  <button type="button" class="step" id="step-next" aria-label="Next area"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg></button>
- </div>
 </Base>
 
 <script>
 // One continuous canvas. Each trace joins two places. A click travels to the end farther from the view.
 const vp = document.getElementById('vp')!;
-// Trial: on phones the map becomes one vertical page (column mode).
+// Phones (up to 700px wide) get one vertical page instead of the map: html.col (see global.css).
 const root = document.documentElement, colMQ = matchMedia('(max-width: 700px)');
 const setCol = () => root.classList.toggle('col', colMQ.matches);
 setCol(); colMQ.addEventListener('change', () => { setCol(); redraw(); });
@@ -283,7 +276,7 @@ function draw() {
   }).join('');
   // Each label sits on a pill in its line's colour, so it reads as a button.
   // A pill keeps a clear gap from every line, dot, box and other pill: it steps to the nearest free spot.
-  const NSS = 'http://www.w3.org/2000/svg', sm = innerWidth < 700, px = sm ? 6 : 9, py = sm ? 3 : 5, G = sm ? 5 : 7;
+  const NSS = 'http://www.w3.org/2000/svg', px = 9, py = 5, G = 7;
   type R = { l: number; t: number; r: number; b: number };
   const pts: Pt[] = [];
   svg.querySelectorAll<SVGPathElement>('a .line').forEach((ln) => {
@@ -335,21 +328,15 @@ function flat<T>(fn: () => T): T {
 // The map view (#map, the map button in the top bar): the whole map lies on an isometric floor, fitted to the screen.
 // A trip to a place unfolds it flat; the way back to the centre folds it again.
 let tilted = false;
-// The phone bottom bar's height, which the views keep clear of.
-const bar = () => (innerWidth <= 700 ? 76 : 0);
-// On phones the tilted map is drawn larger than the screen, and a drag moves it around.
-let panX = 0, panY = 0, panMax = [0, 0];
 function tiltMatrix(): string {
-  const W = vp.clientWidth, N = nav.offsetHeight, H = vp.clientHeight - N - bar();
+  const W = vp.clientWidth, N = nav.offsetHeight, H = vp.clientHeight - N;
   const bs = flat(() => [...world.querySelectorAll<HTMLElement>('.bx, #core')].map(box));
   // Floor projection: x' = 0.866 (x - y), y' = 0.5 (x + y). Fit the corners of each of those boxes.
   const P = (x: number, y: number) => [0.866 * (x - y), 0.5 * (x + y)];
   const cs = bs.flatMap((q) => [P(q.l, q.t), P(q.r, q.t), P(q.l, q.b), P(q.r, q.b)]);
   const xl = Math.min(...cs.map((c) => c[0])), xr = Math.max(...cs.map((c) => c[0])), yt = Math.min(...cs.map((c) => c[1])), yb = Math.max(...cs.map((c) => c[1]));
-  const m = W < 700 ? 12 : 40, k = Math.min(((W - 2 * m) / (xr - xl)) * (W <= 700 ? 2.2 : 1), (H - 2 * m) / (yb - yt));
-  panMax = [Math.max(0, (k * (xr - xl) - W) / 2 + m), Math.max(0, (k * (yb - yt) - H) / 2 + m)];
-  panX = Math.max(-panMax[0], Math.min(panMax[0], panX)); panY = Math.max(-panMax[1], Math.min(panMax[1], panY));
-  const tx = (W - k * (xr - xl)) / 2 - k * xl + panX, ty = N + (H - k * (yb - yt)) / 2 - k * yt + panY;
+  const m = 40, k = Math.min((W - 2 * m) / (xr - xl), (H - 2 * m) / (yb - yt));
+  const tx = (W - k * (xr - xl)) / 2 - k * xl, ty = N + (H - k * (yb - yt)) / 2 - k * yt;
   // Lines keep about 3px on screen at this scale.
   vp.style.setProperty('--tw', String(Math.max(3, 3 / k))); vp.style.setProperty('--tsk', String(Math.max(1, 1 / k))); vp.style.setProperty('--to', `${Math.max(3, 3 / k)}px`);
   return `matrix(${0.866 * k},${0.5 * k},${-0.866 * k},${0.5 * k},${tx},${ty})`;
@@ -370,7 +357,6 @@ function go(smooth: boolean) {
   const overview = key === 'map';
   back.hidden = !el && !overview;
   const region = overview ? 'map' : el ? el.closest<HTMLElement>('.region')?.dataset.at ?? key : '';
-  steps(region);
   nav.querySelectorAll('a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.k === region));
   dropBtn.toggleAttribute('data-current', ['space-systems', 'rocketry', 'robotics'].includes(region));
 
@@ -389,7 +375,6 @@ function go(smooth: boolean) {
     // Fold: from the flat view where it stands, onto the floor.
     if (!tilted) {
       const sl = vp.scrollLeft, st = vp.scrollTop;
-      panX = panY = 0;
       vp.classList.add('tilted', 'thick'); vp.scrollTo(0, 0);
       setTransform(`translate(${-sl}px,${-st}px)`, false);
       void world.offsetWidth;
@@ -400,7 +385,7 @@ function go(smooth: boolean) {
   }
 
   // The top bar covers the top of the view, so every place is framed below it.
-  const W = vp.clientWidth, N = nav.offsetHeight, H = vp.clientHeight - N - bar();
+  const W = vp.clientWidth, N = nav.offsetHeight, H = vp.clientHeight - N;
   let [left, top] = flat(() => {
     if (!el) {
       // The centre view frames the header, the model and the labels of the centre lines.
@@ -418,7 +403,7 @@ function go(smooth: boolean) {
     const entry = el.querySelector<HTMLElement>('[data-entry]');
     if (entry && Math.max(...bs.map((q) => q.r)) - Math.min(...bs.map((q) => q.l)) > W - 16) bs = boxes(entry);
     const l = Math.min(...bs.map((q) => q.l)), r = Math.max(...bs.map((q) => q.r)), t = Math.min(...bs.map((q) => q.t)), b = Math.max(...bs.map((q) => q.b));
-    return [r - l <= W - 16 ? (l + r) / 2 - W / 2 : l - (W < 700 ? 12 : 48), b - t <= H - 48 ? (t + b) / 2 - H / 2 - N : t - 32 - N];
+    return [r - l <= W - 16 ? (l + r) / 2 - W / 2 : l - 48, b - t <= H - 48 ? (t + b) / 2 - H / 2 - N : t - 32 - N];
   });
   left = Math.max(0, Math.min(left, world.scrollWidth - W));
   top = Math.max(0, Math.min(top, world.scrollHeight - vp.clientHeight));
@@ -431,23 +416,6 @@ function go(smooth: boolean) {
     });
   } else vp.scrollTo({ left, top, behavior: anim ? 'smooth' : 'auto' });
 }
-
-// Phones: drag the tilted map to see all of it. A drag is not a click.
-let drag: { x: number; y: number; px: number; py: number } | null = null, dragged = false;
-vp.addEventListener('pointerdown', (e) => {
-  dragged = false;
-  if (tilted && innerWidth <= 700) drag = { x: e.clientX, y: e.clientY, px: panX, py: panY };
-});
-vp.addEventListener('pointermove', (e) => {
-  if (!drag) return;
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (Math.hypot(dx, dy) > 6) dragged = true;
-  if (!dragged) return;
-  panX = drag.px + dx; panY = drag.py + dy;
-  setTransform(tiltMatrix(), false);
-});
-['pointerup', 'pointercancel'].forEach((t) => vp.addEventListener(t, () => { drag = null; }));
-vp.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
 
 // On the tilted floor, a click on any place travels there.
 world.addEventListener('click', (ev) => {
@@ -489,23 +457,6 @@ back.addEventListener('click', (ev) => {
   stepping = true;
   location.hash = to ?? parent(here);
 });
-// Phone arrows: centre, then about, rocketry, space systems, graphic design, robotics (Gavin's order).
-const SEQ = ['', 'about', 'rocketry', 'space-systems', 'graphic-design', 'robotics'];
-const SEQ_NAME: Record<string, string> = { '': 'centre', about: 'about', rocketry: 'rocketry', 'space-systems': 'space systems', 'graphic-design': 'graphic design', robotics: 'robotics', map: 'map' };
-const SEQ_C: Record<string, string> = { '': 'var(--black)', about: 'var(--pink)', rocketry: 'var(--red)', 'space-systems': 'var(--blue)', 'graphic-design': 'var(--yellow)', robotics: 'var(--black)', map: 'var(--blue)' };
-const stepPrev = document.getElementById('step-prev') as HTMLButtonElement, stepNext = document.getElementById('step-next') as HTMLButtonElement;
-const stepName = document.getElementById('step-name')!;
-let stepAt = 0;
-function steps(region: string) {
-  const i = SEQ.indexOf(region);
-  stepAt = i < 0 ? 0 : i;
-  stepName.textContent = SEQ_NAME[region] ?? '';
-  stepName.style.setProperty('--c', SEQ_C[region] ?? 'var(--black)');
-  stepPrev.disabled = region !== 'map' && stepAt === 0;
-  stepNext.disabled = region !== 'map' && stepAt === SEQ.length - 1;
-}
-stepPrev.addEventListener('click', () => { location.hash = SEQ[Math.max(0, stepAt - 1)]; });
-stepNext.addEventListener('click', () => { location.hash = SEQ[Math.min(SEQ.length - 1, stepAt + 1)]; });
 window.addEventListener('hashchange', () => {
   const k = location.hash.slice(1);
   if (!stepping && k !== here) trail.push(here);

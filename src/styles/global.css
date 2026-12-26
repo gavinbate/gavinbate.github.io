@@ -83,7 +83,6 @@ p{margin:0 0 18px;max-width:62ch}
 .js .hub{position:absolute;left:calc(var(--px) + 758 * var(--u));top:calc(var(--py) + 475 * var(--u));transform:translate(-50%,-50%)}
 .js .bx{position:absolute;margin:0;left:calc(var(--px) + var(--x) * var(--u));top:calc(var(--py) + var(--y) * var(--u));width:calc(var(--bw) * var(--u));height:calc(var(--bh) * var(--u))}
 .js .bx.text{height:auto}
-@media(max-width:700px){.js .bx{left:calc(var(--px) + var(--mx,var(--x)) * var(--u));top:calc(var(--py) + var(--my,var(--y)) * var(--u));width:calc(var(--mbw,var(--bw)) * var(--u));height:calc(var(--mbh,var(--bh)) * var(--u))}}
 .js .bx.rows{width:auto;height:auto}
 .region{--rc:var(--ink)}
 .img{background:color-mix(in srgb,var(--rc) 10%,#fff);display:flex;align-items:flex-end;padding:8px}
@@ -126,7 +125,6 @@ img.img{padding:0;object-fit:cover;display:block;background:#fff}
 .js .vp.thick .traces .line,.js .vp.thick .traces .side{stroke-width:var(--tw,3)}.js .vp.thick .traces .side{transform:translate(0,var(--to,3px))}
 .nav .map-btn{justify-content:center;min-width:44px;color:var(--ink)}.nav .map-btn[aria-current]{color:var(--blue);text-decoration:none}
 /* on phones the top bar is full, so the map button sits at the bottom right */
-@media(max-width:700px){.nav .map-btn{position:fixed;right:12px;bottom:16px;width:44px;height:44px;background:var(--white);border:2px solid var(--black)}}
 
 /* isometric grid behind the map: vertical and 30° lines, faint, moving with the map */
 .js .world{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1.7320508 1' preserveAspectRatio='none'%3E%3Cpath d='M0 0V1M.8660254 0V1M0 1L1.7320508 0M0 0L1.7320508 1' fill='none' stroke='%233651A3' stroke-opacity='.16' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");background-size:calc(20.78461 * var(--u)) calc(12 * var(--u));background-position:var(--px) var(--py)}
@@ -144,33 +142,17 @@ img.img{padding:0;object-fit:cover;display:block;background:#fff}
 /* One solid L, drawn for the bottom-left corner and mirrored for the others so it always opens inward. */
 .corner.tl svg{transform:scaleY(-1)}.corner.tr svg{transform:scale(-1,-1)}.corner.br svg{transform:scaleX(-1)}
 .corner.tl{top:20px;left:20px;color:var(--red)}.corner.tr{top:20px;right:20px;color:var(--blue)}.corner.bl{bottom:20px;left:20px;color:var(--yellow)}.corner.br{bottom:20px;right:20px;color:var(--pink)}
-@media(max-width:700px){.corner.br{bottom:92px;right:20px}.corner.bl{bottom:92px}}
-/* Phones: a white bar along the bottom holds the back and map buttons, so they cover no content. */
-.mbar{display:none}
-@media(max-width:700px){.js .mbar{display:block;position:fixed;z-index:2;left:0;right:0;bottom:0;height:76px;background:var(--white);border-top:2px solid var(--black)}.js .vp.tilted{touch-action:none}}
 @media(max-width:700px){.cad-link{white-space:normal;width:100%;text-align:center;line-height:1.25}}
 /* arrowheads at the box end of each line; the side copy sits 3px lower in the line's darker shade */
 .traces .tip{fill:none;stroke:var(--c);stroke-width:4;stroke-linejoin:miter;stroke-linecap:butt}
 .traces g.side .tip{stroke:color-mix(in srgb,var(--c) 55%,#000)}
-.js .vp.thick .traces .tip{stroke-width:4}
 
 /* arrowheads keep their size, except in the map view, where they grow with the lines */
 .traces{--ts:1}.js .vp.thick .traces{--ts:var(--tsk,1)}
 
 /* opening animation: the centre and the lines stay hidden until the script starts the intro (pages/index.astro) */
 .intro .core,.intro .traces{visibility:hidden}
-/* Phone step arrows in the bottom bar: previous, the current area's name, next. They replace the back button there. */
-.steps{display:none}
-@media(max-width:700px){
- .js .steps{display:flex;align-items:center;gap:10px;position:fixed;z-index:3;left:12px;right:68px;bottom:16px;height:44px}
- .step{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;background:var(--black);color:var(--white);border:2px solid var(--black);cursor:pointer}
- .step:disabled{background:var(--white);color:#bbb;border-color:#ccc;cursor:default}
- .step-name{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;white-space:nowrap}
- .step-name::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,var(--black));flex:none}
- .js .back{display:none}
-}
-
-/* Trial: phone column mode. The places stack in one vertical page; the map lines hide. */
+/* Phones (up to 700px wide): no map. The script sets html.col, and the places stack in one vertical page without lines. */
 .col .world{display:flex;flex-direction:column;width:auto;height:auto;padding:72px 16px 120px}
 .col .hub{position:static;transform:none;order:0;scroll-margin-top:60px}
 .col .core{flex-direction:column;align-items:flex-start;gap:24px}
@@ -188,14 +170,13 @@ img.img{padding:0;object-fit:cover;display:block;background:#fff}
 .js.col .bx.node{min-height:0;padding:16px}
 .js.col .bx.node .disp{font-size:28px}
 .js.col .clip{aspect-ratio:16/9}
-/* Column mode polish: a bigger centre, no empty image places, no repeated headings. */
+/* A bigger centre, no empty image places, no repeated headings. */
 .col .hub{--w:min(calc(100vw - 110px),380px)}
 .col .hub .roles{font-size:16px}.col .hub .roles p{max-width:none}
 .js.col .cad{width:100%;height:auto;aspect-ratio:1.5 / 1.6}
 .js.col div.bx.img,.js.col #gd-node,.js.col #rk-node .disp,.js.col [data-at=robotics] img.bx.art ~ img.bx.art,.js.col #space-text h3,.js.col #about-text h3{display:none}
-.js.col .mbar,.js.col .back{display:none}
+.js.col .back{display:none}
 .col .group:not(:has(img,video)) .bx.text{margin-top:0}
-.js.col .steps{display:none}
 /* Phone page: the centre and about only. Another section shows alone when the menu opens it. */
 .js.col .region,.js.col[data-show]:not([data-show=home]) .hub{display:none}
 .js.col:not([data-show]) [data-at=about],.js.col[data-show=home] [data-at=about],.js.col[data-show=rocketry] [data-at=rocketry],.js.col[data-show=space-systems] [data-at=space-systems],.js.col[data-show=graphic-design] [data-at=graphic-design],.js.col[data-show=robotics] [data-at=robotics]{display:flex}
