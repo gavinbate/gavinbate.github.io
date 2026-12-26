@@ -14,7 +14,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   </div>
  </div>
  <div class="cad" id="feature" role="img" aria-label="3D model of the test stand">
-  <!-- The still shows first, and stays where 3D cannot run. Files: public/models/teststand.glb and .png -->
+  <!-- "loading" shows until the 3D model draws. The still shows only where 3D cannot run. Files: public/models/teststand.glb and .png -->
+  <span class="cad-wait">loading</span>
   <img class="cad-still" src={`${base}models/teststand.png`} alt="" width="828" height="883" decoding="async" />
   <canvas class="cad-3d" data-src={`${base}models/teststand.glb`} aria-hidden="true"></canvas>
   <a class="cad-link" href="#hells-kitchen">I designed this test stand! click to learn more</a>
@@ -45,7 +46,7 @@ function bytes(): Promise<ArrayBuffer> {
 
 async function start() {
   let renderer: WebGLRenderer;
-  try { renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { return; }
+  try { renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { box.classList.add('nogl'); return; }
   // The model file is compressed (meshopt) with quantized positions, so it stays small.
   const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await data, '');
   gltf.scene.updateMatrixWorld(true);
@@ -147,8 +148,8 @@ async function start() {
     if (drag === null && !hold) turn.rotation.y += dt * (calm ? 0.12 : 0.35);
     if (turn.rotation.y !== lastY) { turn.updateMatrixWorld(); outline(); lastY = turn.rotation.y; }
     renderer.render(scene, cam);
+    box.classList.add('live');
   });
-  box.classList.add('live');
 }
 // A click on the model (not a drag) opens the Hell's Kitchen project. The label below it is the keyboard link.
 let downX = 0, downY = 0;
@@ -159,7 +160,7 @@ box.addEventListener('click', (e) => {
 });
 // The download starts at once; the heavy unpacking waits until the opening animation ends, so the two never compete.
 const data = bytes();
-const run = () => start().catch(() => { /* keep the still image */ });
+const run = () => start().catch(() => { box.classList.add('nogl'); /* show the still image */ });
 if (document.documentElement.classList.contains('intro')) {
   let ran = false;
   const once = () => { if (!ran) { ran = true; run(); } };
