@@ -195,3 +195,7 @@ img.img{padding:0;object-fit:cover;display:block;background:#fff}
 .js.col .mbar,.js.col .back{display:none}
 .col .group:not(:has(img,video)) .bx.text{margin-top:0}
 .js.col .steps{display:none}
+/* Phone page: the centre and about only. Another section shows alone when the menu opens it. */
+.js.col .region,.js.col[data-show]:not([data-show=home]) .hub{display:none}
+.js.col:not([data-show]) [data-at=about],.js.col[data-show=home] [data-at=about],.js.col[data-show=rocketry] [data-at=rocketry],.js.col[data-show=space-systems] [data-at=space-systems],.js.col[data-show=graphic-design] [data-at=graphic-design],.js.col[data-show=robotics] [data-at=robotics]{display:flex}
+.js.col[data-show]:not([data-show=home]) .region{margin-top:0}

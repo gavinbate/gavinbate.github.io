@@ -377,7 +377,12 @@ function go(smooth: boolean) {
   // Phone column mode: places stack in one vertical page, so a trip is a plain scroll.
   if (root.classList.contains('col')) {
     if (overview) { location.hash = ''; return; }
-    (el ?? document.getElementById('hub')!).scrollIntoView({ behavior: anim ? 'smooth' : 'auto', block: 'start' });
+    // The phone page holds the centre and about. Each other section opens alone, from the menu.
+    const home = region === '' || region === 'about';
+    const was = root.dataset.show;
+    root.dataset.show = home ? 'home' : region;
+    if (!home && was !== region && el?.dataset.at === region) { vp.scrollTop = 0; return; }
+    (el ?? document.getElementById('hub')!).scrollIntoView({ behavior: anim && was === root.dataset.show ? 'smooth' : 'auto', block: 'start' });
     return;
   }
   if (overview) {
