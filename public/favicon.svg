@@ -1,1 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#FFF200"/><text x="16" y="23" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="16" text-anchor="middle" fill="#000">GB</text></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+      }
+
+      .cls-2 {
+        fill: #ee4297;
+      }
+    </style>
+  </defs>
+  <rect class="cls-2" width="512" height="512"/>
+  <g>
+    <path class="cls-1" d="M0,316.7795v-166.5696h249.8539v41.6424H41.6424v124.9272H0ZM41.6424,358.4219v-41.6424h166.5691v-41.6424h-83.2848v-41.6424h124.9272v124.9272H41.6424Z"/>
+    <path class="cls-1" d="M262.1466,358.4219v-208.212h208.211v83.2848h41.6424v124.9272h-249.8534ZM303.789,233.4947h124.9272v-41.6424h-124.9272v41.6424ZM303.789,316.7795h166.5686v-41.6424h-166.5686v41.6424Z"/>
+  </g>
+</svg>
