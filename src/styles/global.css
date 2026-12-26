@@ -158,3 +158,13 @@ img.img{padding:0;object-fit:cover;display:block;background:#fff}
 
 /* opening animation: the centre and the lines stay hidden until the script starts the intro (pages/index.astro) */
 .intro .core,.intro .traces{visibility:hidden}
+/* Phone step arrows in the bottom bar: previous, the current area's name, next. They replace the back button there. */
+.steps{display:none}
+@media(max-width:700px){
+ .js .steps{display:flex;align-items:center;gap:10px;position:fixed;z-index:3;left:12px;right:68px;bottom:16px;height:44px}
+ .step{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;background:var(--black);color:var(--white);border:2px solid var(--black);cursor:pointer}
+ .step:disabled{background:var(--white);color:#bbb;border-color:#ccc;cursor:default}
+ .step-name{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;white-space:nowrap}
+ .step-name::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,var(--black));flex:none}
+ .js .back{display:none}
+}

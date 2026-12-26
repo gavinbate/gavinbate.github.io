@@ -38,6 +38,12 @@ import GraphicDesign from '../components/GraphicDesign.astro';
  <Corners />
  <div class="mbar" aria-hidden="true"></div>
  <a class="back" id="back" href="#" hidden>back</a>
+ <!-- Phones: arrows step through the areas in a set order. -->
+ <div class="steps" id="steps">
+  <button type="button" class="step" id="step-prev" aria-label="Previous area"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg></button>
+  <span class="step-name" id="step-name"></span>
+  <button type="button" class="step" id="step-next" aria-label="Next area"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg></button>
+ </div>
 </Base>
 
 <script>
@@ -360,6 +366,7 @@ function go(smooth: boolean) {
   const overview = key === 'map';
   back.hidden = !el && !overview;
   const region = overview ? 'map' : el ? el.closest<HTMLElement>('.region')?.dataset.at ?? key : '';
+  steps(region);
   nav.querySelectorAll('a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.k === region));
   dropBtn.toggleAttribute('data-current', ['space-systems', 'rocketry', 'robotics'].includes(region));
 
@@ -467,6 +474,23 @@ back.addEventListener('click', (ev) => {
   stepping = true;
   location.hash = to ?? parent(here);
 });
+// Phone arrows: centre, then about, rocketry, space systems, graphic design, robotics (Gavin's order).
+const SEQ = ['', 'about', 'rocketry', 'space-systems', 'graphic-design', 'robotics'];
+const SEQ_NAME: Record<string, string> = { '': 'centre', about: 'about', rocketry: 'rocketry', 'space-systems': 'space systems', 'graphic-design': 'graphic design', robotics: 'robotics', map: 'map' };
+const SEQ_C: Record<string, string> = { '': 'var(--black)', about: 'var(--pink)', rocketry: 'var(--red)', 'space-systems': 'var(--blue)', 'graphic-design': 'var(--yellow)', robotics: 'var(--black)', map: 'var(--blue)' };
+const stepPrev = document.getElementById('step-prev') as HTMLButtonElement, stepNext = document.getElementById('step-next') as HTMLButtonElement;
+const stepName = document.getElementById('step-name')!;
+let stepAt = 0;
+function steps(region: string) {
+  const i = SEQ.indexOf(region);
+  stepAt = i < 0 ? 0 : i;
+  stepName.textContent = SEQ_NAME[region] ?? '';
+  stepName.style.setProperty('--c', SEQ_C[region] ?? 'var(--black)');
+  stepPrev.disabled = region !== 'map' && stepAt === 0;
+  stepNext.disabled = region !== 'map' && stepAt === SEQ.length - 1;
+}
+stepPrev.addEventListener('click', () => { location.hash = SEQ[Math.max(0, stepAt - 1)]; });
+stepNext.addEventListener('click', () => { location.hash = SEQ[Math.min(SEQ.length - 1, stepAt + 1)]; });
 window.addEventListener('hashchange', () => {
   const k = location.hash.slice(1);
   if (!stepping && k !== here) trail.push(here);
