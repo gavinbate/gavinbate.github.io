@@ -168,7 +168,3 @@ img.img{padding:0;object-fit:cover;display:block;background:#fff}
  .step-name::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,var(--black));flex:none}
  .js .back{display:none}
 }
-/* Phones: the map does not scroll freely. Only a tall area scrolls, up and down. */
-@media(max-width:700px){.js .vp{overflow:hidden;overscroll-behavior:none}.js .vp.tall:not(.tilted){overflow-x:hidden;overflow-y:auto}}
-/* Phones: room under the robotics list, so its last row clears the bottom bar. */
-@media(max-width:700px){.js .bx.rows{padding-bottom:100px}}

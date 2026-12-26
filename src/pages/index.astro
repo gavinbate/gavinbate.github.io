@@ -359,13 +359,6 @@ function setTransform(t: string, animate: boolean, done?: () => void) {
   world.addEventListener('transitionend', end);
 }
 
-// The scroll range that phones may use in the current area (see go()).
-let lock: { top: number; end: number; until: number } | null = null;
-vp.addEventListener('scroll', () => {
-  if (!lock || innerWidth > 700 || tilted || performance.now() < lock.until) return;
-  const y = Math.max(lock.top, Math.min(lock.end, vp.scrollTop));
-  if (y !== vp.scrollTop) vp.scrollTop = y;
-}, { passive: true });
 function go(smooth: boolean) {
   const key = location.hash.slice(1);
   const el = key ? document.querySelector<HTMLElement>(`[data-at="${CSS.escape(key)}"]`) : null;
@@ -393,12 +386,12 @@ function go(smooth: boolean) {
 
   // The top bar covers the top of the view, so every place is framed below it.
   const W = vp.clientWidth, N = nav.offsetHeight, H = vp.clientHeight - N - bar();
-  let [left, top, bottom] = flat(() => {
+  let [left, top] = flat(() => {
     if (!el) {
       // The centre view frames the header, the model and the labels of the centre lines.
       const c = box(core), bs = [c, ...[...svg.querySelectorAll('.hubline text')].map(box)].filter((q) => Math.abs(q.cy - c.cy) < c.h);
       const l = Math.min(...bs.map((q) => q.l)), r = Math.max(...bs.map((q) => q.r));
-      return [(l + r) / 2 - W / 2, c.cy - H / 2 - N, 0];
+      return [(l + r) / 2 - W / 2, c.cy - H / 2 - N];
     }
     // Frame the whole place when it fits. A region with a focus box (the graphic design node) opens centred on it.
     // A region too big for the view opens on its entry: the place its centre line reaches first.
@@ -410,17 +403,10 @@ function go(smooth: boolean) {
     const entry = el.querySelector<HTMLElement>('[data-entry]');
     if (entry && Math.max(...bs.map((q) => q.r)) - Math.min(...bs.map((q) => q.l)) > W - 16) bs = boxes(entry);
     const l = Math.min(...bs.map((q) => q.l)), r = Math.max(...bs.map((q) => q.r)), t = Math.min(...bs.map((q) => q.t)), b = Math.max(...bs.map((q) => q.b));
-    return [r - l <= W - 16 ? (l + r) / 2 - W / 2 : l - (W < 700 ? 12 : 48), b - t <= H - 48 ? (t + b) / 2 - H / 2 - N : t - 32 - N, b];
+    return [r - l <= W - 16 ? (l + r) / 2 - W / 2 : l - (W < 700 ? 12 : 48), b - t <= H - 48 ? (t + b) / 2 - H / 2 - N : t - 32 - N];
   });
   left = Math.max(0, Math.min(left, world.scrollWidth - W));
   top = Math.max(0, Math.min(top, world.scrollHeight - vp.clientHeight));
-  // Phones: no free scrolling. When the framed place is taller than the screen, it scrolls up and down to its own end only.
-  if (innerWidth <= 700) {
-    // A place without a focus box (robotics) may scroll down through all its boxes in this column.
-    if (el && !el.querySelector('[data-focus]')) for (const q of flat(() => (el.matches('.bx') ? [el] : [...el.querySelectorAll<HTMLElement>('.bx')]).map(box))) if (q.l < left + W && q.r > left) bottom = Math.max(bottom, q.b);
-    lock = { top, end: Math.max(top, Math.min(world.scrollHeight - vp.clientHeight, bottom + 24 + bar() - vp.clientHeight)), until: performance.now() + (anim ? 1200 : 0) };
-    vp.classList.toggle('tall', lock.end > lock.top + 4);
-  }
   if (tilted) {
     // Unfold: the floor turns flat and slides to the place, then the view scrolls there for real.
     tilted = false;
