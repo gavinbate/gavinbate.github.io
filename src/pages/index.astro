@@ -536,6 +536,13 @@ document.querySelector<HTMLAnchorElement>('.nav .home')!.addEventListener('click
   redraw();
   intro();
 });
-const ro = new ResizeObserver(redraw);
+// On phones the address bar hides and shows during a scroll, which changes only the height.
+// That must not move the page, so the vertical page redraws only when the width changes.
+let lastW = 0;
+const ro = new ResizeObserver(() => {
+  if (root.classList.contains('col') && vp.clientWidth === lastW) return;
+  lastW = vp.clientWidth;
+  redraw();
+});
 ro.observe(vp);
 </script>
