@@ -168,3 +168,30 @@ img.img{padding:0;object-fit:cover;display:block;background:#fff}
  .step-name::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,var(--black));flex:none}
  .js .back{display:none}
 }
+
+/* Trial: phone column mode. The places stack in one vertical page; the map lines hide. */
+.col .world{display:flex;flex-direction:column;width:auto;height:auto;padding:72px 16px 120px}
+.col .hub{position:static;transform:none;order:0;scroll-margin-top:60px}
+.col .core{flex-direction:column;align-items:flex-start;gap:24px}
+.col .traces,.col .corners,.col .map-btn{display:none}
+.col .region{display:flex;flex-direction:column;gap:14px;margin-top:44px;padding-top:18px;border-top:4px solid var(--rc);scroll-margin-top:60px}
+.col [data-at=about]{order:1}.col [data-at=rocketry]{order:2}.col [data-at=space-systems]{order:3}.col [data-at=graphic-design]{order:4}.col [data-at=robotics]{order:5}
+.col .region::before{font-size:30px;font-weight:700;letter-spacing:-.02em;color:var(--rc)}
+.col [data-at=space-systems]::before{content:"space systems"}.col [data-at=rocketry]::before{content:"rocketry"}.col [data-at=robotics]::before{content:"robotics"}.col [data-at=graphic-design]::before{content:"graphic design"}.col [data-at=about]::before{content:"about"}
+.col [data-at=graphic-design]{--rc:var(--pink)}
+.col .group{display:flex;flex-direction:column;gap:10px;margin-top:18px;scroll-margin-top:60px}
+.js.col .bx{position:static;left:auto;top:auto;width:100%;height:auto}
+.js.col div.bx.img{aspect-ratio:calc(var(--bw) / var(--bh))}
+.js.col .bx.art{width:55%}
+.js.col .bx.photo[alt="Gavin Bate"]{width:40%}
+.js.col .bx.node{min-height:0;padding:16px}
+.js.col .bx.node .disp{font-size:28px}
+.js.col .clip{aspect-ratio:16/9}
+/* Column mode polish: a bigger centre, no empty image places, no repeated headings. */
+.col .hub{--w:min(calc(100vw - 110px),380px)}
+.col .hub .roles{font-size:16px}.col .hub .roles p{max-width:none}
+.js.col .cad{width:100%;height:auto;aspect-ratio:1.5 / 1.6}
+.js.col div.bx.img,.js.col #gd-node,.js.col #rk-node .disp,.js.col [data-at=robotics] img.bx.art ~ img.bx.art,.js.col #space-text h3,.js.col #about-text h3{display:none}
+.js.col .mbar,.js.col .back{display:none}
+.col .group:not(:has(img,video)) .bx.text{margin-top:0}
+.js.col .steps{display:none}

@@ -49,6 +49,10 @@ import GraphicDesign from '../components/GraphicDesign.astro';
 <script>
 // One continuous canvas. Each trace joins two places. A click travels to the end farther from the view.
 const vp = document.getElementById('vp')!;
+// Trial: on phones the map becomes one vertical page (column mode).
+const root = document.documentElement, colMQ = matchMedia('(max-width: 700px)');
+const setCol = () => root.classList.toggle('col', colMQ.matches);
+setCol(); colMQ.addEventListener('change', () => { setCol(); redraw(); });
 const world = document.getElementById('world')!;
 const svg = document.getElementById('traces') as unknown as SVGSVGElement;
 const back = document.getElementById('back')!;
@@ -370,6 +374,12 @@ function go(smooth: boolean) {
   nav.querySelectorAll('a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.k === region));
   dropBtn.toggleAttribute('data-current', ['space-systems', 'rocketry', 'robotics'].includes(region));
 
+  // Phone column mode: places stack in one vertical page, so a trip is a plain scroll.
+  if (root.classList.contains('col')) {
+    if (overview) { location.hash = ''; return; }
+    (el ?? document.getElementById('hub')!).scrollIntoView({ behavior: anim ? 'smooth' : 'auto', block: 'start' });
+    return;
+  }
   if (overview) {
     // Fold: from the flat view where it stands, onto the floor.
     if (!tilted) {
